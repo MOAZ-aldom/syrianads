@@ -1,0 +1,9 @@
+[build]
+builder = "dockerfile"
+dockerfilePath = "WebApplication19/Dockerfile"
+
+[deploy]
+startCommand = "dotnet WebApplication19.dll"
+healthcheckPath = "/"
+healthcheckTimeout = 300
+restartPolicyType = "on_failure"

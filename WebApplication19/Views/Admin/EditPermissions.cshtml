@@ -1,0 +1,173 @@
+@model SyrianAds.Models.AdminPermissions
+@{
+    ViewData["Title"] = "تعديل صلاحيات المدير";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var targetUser = ViewBag.TargetUser as SyrianAds.Models.ApplicationUser;
+}
+
+<div class="container" style="max-width:640px;">
+    <div style="margin-bottom:24px;">
+        <a href="/Admin/Users" style="color:var(--text-muted);font-size:0.9rem;">
+            <i class="fas fa-arrow-right"></i> العودة للمستخدمين
+        </a>
+    </div>
+
+    <div class="form-card">
+        <div style="display:flex;align-items:center;gap:14px;padding-bottom:20px;margin-bottom:24px;border-bottom:2px solid var(--border);">
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--primary);">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div>
+                <div style="font-weight:800;font-size:1.1rem;">@targetUser?.FullName</div>
+                <div style="font-size:0.85rem;color:var(--text-muted);">@targetUser?.Email</div>
+                <span style="background:var(--primary-light);color:var(--primary);padding:2px 10px;border-radius:50px;font-size:0.72rem;font-weight:700;">
+                    <i class="fas fa-shield-alt"></i> مدير
+                </span>
+            </div>
+        </div>
+
+        <h2 style="font-size:1.1rem;font-weight:900;margin-bottom:6px;">تحديد صلاحيات المدير</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:24px;">
+            فعّل أو عطّل ما يمكن لهذا المدير فعله
+        </p>
+
+        <form method="post" action="/Admin/EditPermissions/@targetUser?.Id">
+            @Html.AntiForgeryToken()
+
+            @* مهم: hidden inputs لضمان إرسال false عند عدم تحديد الـ checkbox *@
+
+            @* 1. قبول الإعلانات *@
+            <div class="perm-row">
+                <div class="perm-info">
+                    <div class="perm-title">
+                        <i class="fas fa-check-circle" style="color:var(--success);"></i>
+                        قبول ورفض الإعلانات
+                    </div>
+                    <div class="perm-desc">مراجعة الإعلانات الجديدة والموافقة أو الرفض</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="cb1"
+                           onchange="document.getElementById('h1').value = this.checked ? 'true' : 'false'"
+                           @(Model.CanApproveAds ? "checked" : "")>
+                    <span class="toggle-slider"></span>
+                </label>
+                <input type="hidden" name="CanApproveAds" id="h1" value="@Model.CanApproveAds.ToString().ToLower()">
+            </div>
+
+            @* 2. حذف الإعلانات *@
+            <div class="perm-row">
+                <div class="perm-info">
+                    <div class="perm-title">
+                        <i class="fas fa-trash" style="color:var(--primary);"></i>
+                        حذف الإعلانات
+                    </div>
+                    <div class="perm-desc">حذف أي إعلان منشور على المنصة</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="cb2"
+                           onchange="document.getElementById('h2').value = this.checked ? 'true' : 'false'"
+                           @(Model.CanDeleteAds ? "checked" : "")>
+                    <span class="toggle-slider"></span>
+                </label>
+                <input type="hidden" name="CanDeleteAds" id="h2" value="@Model.CanDeleteAds.ToString().ToLower()">
+            </div>
+
+            @* 3. إدارة المستخدمين *@
+            <div class="perm-row">
+                <div class="perm-info">
+                    <div class="perm-title">
+                        <i class="fas fa-users" style="color:var(--info);"></i>
+                        عرض وإدارة المستخدمين
+                    </div>
+                    <div class="perm-desc">الوصول لقائمة المستخدمين</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="cb3"
+                           onchange="document.getElementById('h3').value = this.checked ? 'true' : 'false'"
+                           @(Model.CanManageUsers ? "checked" : "")>
+                    <span class="toggle-slider"></span>
+                </label>
+                <input type="hidden" name="CanManageUsers" id="h3" value="@Model.CanManageUsers.ToString().ToLower()">
+            </div>
+
+            @* 4. حظر المستخدمين *@
+            <div class="perm-row">
+                <div class="perm-info">
+                    <div class="perm-title">
+                        <i class="fas fa-ban" style="color:var(--warning);"></i>
+                        حظر المستخدمين
+                    </div>
+                    <div class="perm-desc">حظر ورفع حظر المستخدمين العاديين</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="cb4"
+                           onchange="document.getElementById('h4').value = this.checked ? 'true' : 'false'"
+                           @(Model.CanBlockUsers ? "checked" : "")>
+                    <span class="toggle-slider"></span>
+                </label>
+                <input type="hidden" name="CanBlockUsers" id="h4" value="@Model.CanBlockUsers.ToString().ToLower()">
+            </div>
+
+            @* 5. عرض الإحصائيات *@
+            <div class="perm-row">
+                <div class="perm-info">
+                    <div class="perm-title">
+                        <i class="fas fa-chart-bar" style="color:var(--accent);"></i>
+                        عرض التقارير والإحصائيات
+                    </div>
+                    <div class="perm-desc">الوصول لصفحة التقارير</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="cb5"
+                           onchange="document.getElementById('h5').value = this.checked ? 'true' : 'false'"
+                           @(Model.CanViewStatistics ? "checked" : "")>
+                    <span class="toggle-slider"></span>
+                </label>
+                <input type="hidden" name="CanViewStatistics" id="h5" value="@Model.CanViewStatistics.ToString().ToLower()">
+            </div>
+
+            <button type="submit" class="btn-primary-full" style="margin-top:24px;">
+                <i class="fas fa-save"></i> حفظ الصلاحيات
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+<style>
+.perm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+}
+.perm-row:hover { border-color: var(--primary); }
+.perm-info { flex: 1; }
+.perm-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.perm-desc { font-size: 0.8rem; color: var(--text-muted); }
+
+/* Toggle Switch */
+.toggle-switch { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; cursor: pointer; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-slider {
+    position: absolute; cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #ccc; border-radius: 28px; transition: .3s;
+}
+.toggle-slider:before {
+    position: absolute; content: "";
+    height: 22px; width: 22px;
+    left: 3px; bottom: 3px;
+    background: white; border-radius: 50%; transition: .3s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+input:checked + .toggle-slider { background: var(--primary); }
+input:checked + .toggle-slider:before { transform: translateX(24px); }
+</style>
+}

@@ -1,0 +1,304 @@
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject SyrianAds.Data.ApplicationDbContext _layoutDb
+@using Microsoft.EntityFrameworkCore
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - المنصة السورية للإعلانات</title>
+    <meta name="description" content="@(ViewData["MetaDescription"] ?? "أفضل منصة إعلانات مبوبة في سوريا — بيع واشترِ بأمان وسهولة في كل المحافظات السورية")" />
+    <meta name="keywords" content="@(ViewData["MetaKeywords"] ?? "إعلانات سوريا, بيع وشراء, سيارات, عقارات, إلكترونيات, خدمات")" />
+    <meta property="og:title" content="@ViewData["Title"] - المنصة السورية للإعلانات" />
+    <meta property="og:description" content="@(ViewData["MetaDescription"] ?? "أفضل منصة إعلانات مبوبة في سوريا")" />
+    <meta property="og:type" content="website" />
+    @if (ViewData["OgImage"] != null)
+    {
+        <meta property="og:image" content="@ViewData["OgImage"]" />
+    }
+    <meta name="robots" content="index, follow" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+
+    <script>
+        (function() {
+          var saved = localStorage.getItem('siteTheme');
+          if (saved === 'light') {
+            document.body.classList.add('light-mode');
+          }
+        })();
+
+        function toggleTheme() {
+            var isLight = document.body.classList.toggle('light-mode');
+            localStorage.setItem('siteTheme', isLight ? 'light' : 'dark');
+            var icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.className = isLight ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        // ضبط أيقونة الثيم بعد تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function () {
+            var icon = document.getElementById('theme-icon');
+            if (icon && document.body.classList.contains('light-mode')) {
+                icon.className = 'fas fa-sun';
+            }
+        });
+    </script>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header topbar-header">
+        <!-- TOP BAR -->
+        <div class="topbar">
+            <div class="container-xl">
+                <div class="topbar-inner">
+                    <div class="topbar-left">
+                        <span><i class="fas fa-map-marker-alt"></i> SYRIA</span>
+                        <span style="margin-right:16px;color:var(--text-muted);font-size:0.8rem;">
+                            <i class="fas fa-shield-alt" style="color:var(--accent);"></i> موقع آمن وموثوق
+                        </span>
+                    </div>
+                    <div class="topbar-actions">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var currentNavUser = await UserManager.GetUserAsync(User);
+                            var navInitial = (currentNavUser != null && !string.IsNullOrWhiteSpace(currentNavUser.FullName)) ? currentNavUser.FullName.Trim().Substring(0, 1) : "؟";
+                            var _navUserId = UserManager.GetUserId(User);
+                            var _unreadNotifCount = _navUserId != null ? await _layoutDb.Notifications.CountAsync(n => n.UserId == _navUserId && !n.IsRead) : 0;
+                            <a href="/Account/Notifications" class="notif-bell-wrapper" title="الإشعارات">
+                                <i class="fas fa-bell"></i>
+                                @if (_unreadNotifCount > 0)
+                                {
+                                    <span class="notif-badge">@(_unreadNotifCount > 9 ? "9+" : _unreadNotifCount.ToString())</span>
+                                }
+                            </a>
+                            <div class="user-menu">
+                                <button type="button" onclick="toggleUserMenu()" style="background:none;border:none;padding:0;cursor:pointer;display:flex;">
+                                    <div class="user-avatar-sm">
+                                        @if (currentNavUser != null && !string.IsNullOrEmpty(currentNavUser.ProfileImageUrl))
+                                        {
+                                            <img src="@currentNavUser.ProfileImageUrl" alt="@currentNavUser.FullName" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />
+                                        }
+                                        else
+                                        {
+                                            <span>@navInitial</span>
+                                        }
+                                    </div>
+                                </button>
+                                <div class="user-dropdown" id="userDropdown">
+                                    <div class="user-dropdown-header">
+                                        <strong>@currentNavUser?.FullName</strong>
+                                    </div>
+                                    <a href="/Account/Profile"><i class="fas fa-user"></i> ملفي الشخصي</a>
+                                    <a href="/Ads/MyAds"><i class="fas fa-list"></i> إعلاناتي</a>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a href="/Admin"><i class="fas fa-shield-alt"></i> لوحة التحكم</a>
+                                    }
+                                    <form method="post" action="/Account/Logout" style="margin:0;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-logout"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="auth-buttons">
+                                <a href="/Account/Login" class="btn-login">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    <span>تسجيل الدخول</span>
+                                </a>
+                                <a href="/Account/Register" class="btn-register">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span>إنشاء حساب</span>
+                                </a>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </header>
+    <header class="site-header">
+        <div class="container-xl">
+            <div class="header-inner">
+                <a href="/" class="logo">
+                    <div class="logo-icon"><i class="fas fa-th-large"></i></div>
+                    <div class="logo-text">
+                        <span class="logo-main">المنصة السورية</span>
+                        <span class="logo-sub">SYRIA</span>
+                    </div>
+                </a>
+
+                <form action="/Home/Search" method="get" class="search-form">
+                    <select name="CategoryId" class="search-category">
+                        <option value="">كل الفئات</option>
+                        @if (ViewBag.AllCategories != null)
+                        {
+                            foreach (var cat in (IEnumerable<SyrianAds.Models.Category>)ViewBag.AllCategories)
+                            {
+                                <option value="@cat.Id">@cat.NameAr</option>
+                            }
+                        }
+                    </select>
+                    <input type="text" name="Query" placeholder="ابحث عن أي شيء..." class="search-input" value="@Context.Request.Query["Query"]" />
+                    <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+                </form>
+
+                <div class="header-actions" style="display:flex;align-items:center;gap:12px;">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="تبديل الوضع الليلي/النهاري" data-tooltip="تبديل الثيم">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </button>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="/Ads/Create" class="btn-post-ad">
+                            <i class="fas fa-plus"></i>
+                            <span>أضف إعلانك</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/Account/Login?returnUrl=/Ads/Create" class="btn-post-ad">
+                            <i class="fas fa-plus"></i>
+                            <span>أضف إعلانك</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- CATEGORY NAV -->
+    <nav class="category-nav">
+        <div class="container-xl">
+            <ul class="cat-nav-list">
+                <li><a href="/"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="/Home/Category/1"><i class="fas fa-car"></i> المركبات</a></li>
+                <li><a href="/Home/Category/2"><i class="fas fa-home"></i> العقارات</a></li>
+                <li><a href="/Home/Category/3"><i class="fas fa-couch"></i> الأدوات المنزلية</a></li>
+                <li><a href="/Home/Category/4"><i class="fas fa-recycle"></i> المستعمل</a></li>
+                <li><a href="/Home/Category/5"><i class="fas fa-bolt"></i> الكهربائيات</a></li>
+                <li><a href="/Home/Category/6"><i class="fas fa-wrench"></i> الخدمات</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-flash alert-success"><i class="fas fa-check-circle"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert-flash alert-info"><i class="fas fa-info-circle"></i> @TempData["Info"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert-flash alert-danger"><i class="fas fa-exclamation-circle"></i> @TempData["Error"]</div>
+    }
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="container-xl">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <i class="fas fa-th-large"></i>
+                        <span>المنصة السورية</span>
+                    </div>
+                    <p>افضل منصة اعلانات في سوريا  بيع وشراء بشكل بسيط وموثوق</p>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-telegram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>التصنيفات</h4>
+                    <ul>
+                        <li><a href="/Home/Category/1">المركبات</a></li>
+                        <li><a href="/Home/Category/2">العقارات</a></li>
+                        <li><a href="/Home/Category/5">الإلكترونيات</a></li>
+                        <li><a href="/Home/Category/6">الخدمات</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>الحساب</h4>
+                    <ul>
+                        <li><a href="/Account/Login">تسجيل الدخول</a></li>
+                        <li><a href="/Account/Register">إنشاء حساب</a></li>
+                        <li><a href="/Ads/Create">نشر إعلان</a></li>
+                        <li><a href="/Ads/MyAds">إعلاناتي</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>المدن</h4>
+                    <ul>
+                        <li><a href="/Home/Search?City=دمشق">دمشق</a></li>
+                        <li><a href="/Home/Search?City=حلب">حلب</a></li>
+                        <li><a href="/Home/Search?City=حمص">حمص</a></li>
+                        <li><a href="/Home/Search?City=اللاذقية">اللاذقية</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© @DateTime.Now.Year المنصة السورية - جميع الحقوق محفوظة</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Reject Reason Modal (Admin) -->
+    <div class="modal-overlay" id="rejectModal">
+        <div class="modal-box">
+            <h3 style="font-weight:800;margin-bottom:16px;">
+                <i class="fas fa-times-circle" style="color:var(--danger);"></i> سبب رفض الإعلان
+            </h3>
+            <div class="form-group">
+                <label class="form-label">اختر سبب الرفض</label>
+                <select id="rejectReasonSelect" class="form-control" style="margin-bottom:12px;">
+                    <option value="صور غير واضحة أو غير مطابقة للمنتج">صور غير واضحة أو غير مطابقة للمنتج</option>
+                    <option value="السعر المذكور غير منطقي">السعر المذكور غير منطقي</option>
+                    <option value="الوصف غير كافٍ أو يحتوي معلومات مضللة">الوصف غير كافٍ أو يحتوي معلومات مضللة</option>
+                    <option value="الإعلان مخالف لشروط استخدام الموقع">الإعلان مخالف لشروط استخدام الموقع</option>
+                    <option value="إعلان مكرر تم نشره سابقاً">إعلان مكرر تم نشره سابقاً</option>
+                    <option value="بيانات التواصل غير صحيحة">بيانات التواصل غير صحيحة</option>
+                    <option value="محتوى الإعلان غير مسموح أو مخالف للقانون">محتوى الإعلان غير مسموح أو مخالف للقانون</option>
+                    <option value="other">سبب آخر (أدخله يدوياً)</option>
+                </select>
+                <textarea id="rejectReasonCustom" class="form-control" rows="3"
+                          placeholder="اكتب سبب الرفض هنا..." style="display:none;"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px;">
+                <button type="button" class="btn-primary-full" style="background:var(--primary);" id="confirmRejectBtn">
+                    تأكيد الرفض
+                </button>
+                <button type="button" class="btn-primary-full" style="background:var(--text-muted);" id="cancelRejectBtn">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+   
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

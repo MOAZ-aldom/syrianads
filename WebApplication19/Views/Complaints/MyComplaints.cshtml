@@ -1,0 +1,104 @@
+@model IEnumerable<SyrianAds.Models.Complaint>
+@{
+    ViewData["Title"] = "شكاواي";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string StatusLabel(SyrianAds.Models.ComplaintStatus s) => s switch
+    {
+        SyrianAds.Models.ComplaintStatus.Open     => "<span class='status-badge status-pending'>مفتوحة</span>",
+        SyrianAds.Models.ComplaintStatus.InReview => "<span class='status-badge' style='background:rgba(56,189,248,0.12);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);'>قيد المراجعة</span>",
+        SyrianAds.Models.ComplaintStatus.Resolved => "<span class='status-badge status-approved'>محلولة</span>",
+        SyrianAds.Models.ComplaintStatus.Closed   => "<span class='status-badge status-expired'>مغلقة</span>",
+        _ => ""
+    };
+
+    string TypeLabel(SyrianAds.Models.ComplaintType t) => t switch
+    {
+        SyrianAds.Models.ComplaintType.AdViolation    => "إعلان مخالف",
+        SyrianAds.Models.ComplaintType.UserBehavior   => "سلوك مسيء",
+        SyrianAds.Models.ComplaintType.TechnicalIssue => "مشكلة تقنية",
+        SyrianAds.Models.ComplaintType.PaymentIssue   => "مشكلة دفع",
+        _                                              => "أخرى"
+    };
+}
+
+<div class="container-xl">
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar-nav">
+            <a href="/Account/Profile"><i class="fas fa-user"></i> ملفي الشخصي</a>
+            <a href="/Ads/MyAds"><i class="fas fa-list"></i> إعلاناتي</a>
+            <a href="/Complaints/MyComplaints" class="active"><i class="fas fa-flag"></i> شكاواي</a>
+            <a href="/Account/Notifications"><i class="fas fa-bell"></i> الإشعارات</a>
+            <a href="/Account/ChangePassword"><i class="fas fa-lock"></i> كلمة المرور</a>
+        </div>
+
+        <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+                <h1 style="font-size:1.3rem;font-weight:900;color:var(--white);">
+                    <i class="fas fa-flag" style="color:var(--danger);margin-left:8px;"></i> شكاواي
+                </h1>
+                <a href="/Complaints/Create" class="btn-sm btn-danger" style="padding:10px 20px;border-radius:50px;">
+                    <i class="fas fa-plus"></i> شكوى جديدة
+                </a>
+            </div>
+
+            @if (Model.Any())
+            {
+                @foreach (var c in Model)
+                {
+                    <div class="my-ads-card" style="flex-direction:column;align-items:stretch;gap:12px;@(c.AdminReply != null ? "border-color:rgba(6,214,160,0.3);" : "")">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                            <div style="flex:1;">
+                                <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
+                                    @Html.Raw(StatusLabel(c.Status))
+                                    <span style="font-size:0.75rem;color:var(--text-muted);background:rgba(255,255,255,0.05);padding:2px 10px;border-radius:50px;">@TypeLabel(c.Type)</span>
+                                </div>
+                                <div class="my-ads-card-title" style="font-size:1rem;">@c.Title</div>
+                                <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;line-height:1.6;">
+                                    @(c.Message.Length > 120 ? c.Message[..120] + "..." : c.Message)
+                                </p>
+                                @if (c.Ad != null)
+                                {
+                                    <a href="/Ads/Details/@c.AdId" style="font-size:0.8rem;color:var(--neon);">
+                                        <i class="fas fa-link"></i> @c.Ad.Title
+                                    </a>
+                                }
+                            </div>
+                            <div style="text-align:left;flex-shrink:0;font-size:0.78rem;color:var(--text-muted);">
+                                @c.CreatedAt.ToString("yyyy/MM/dd")
+                            </div>
+                        </div>
+
+                        @if (c.AdminReply != null)
+                        {
+                            <div style="background:rgba(6,214,160,0.06);border:1px solid rgba(6,214,160,0.2);border-radius:var(--radius-sm);padding:14px;">
+                                <div style="font-size:0.8rem;color:var(--accent);font-weight:700;margin-bottom:6px;">
+                                    <i class="fas fa-reply"></i> رد الإدارة — @c.RepliedAt?.ToString("yyyy/MM/dd HH:mm")
+                                </div>
+                                <p style="font-size:0.88rem;color:var(--text);margin:0;line-height:1.7;">@c.AdminReply</p>
+                            </div>
+                        }
+
+                        <div style="border-top:1px solid var(--border);padding-top:10px;">
+                            <a href="/Complaints/Details/@c.Id" class="btn-sm btn-outline">
+                                <i class="fas fa-eye"></i> عرض التفاصيل
+                            </a>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-flag"></i>
+                    <h3>لا توجد شكاوى</h3>
+                    <p>لم تقدّم أي شكوى بعد</p>
+                    <a href="/Complaints/Create" class="btn-sm btn-danger" style="margin-top:16px;padding:10px 24px;">
+                        <i class="fas fa-plus"></i> تقديم شكوى
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

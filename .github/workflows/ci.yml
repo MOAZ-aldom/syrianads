@@ -1,0 +1,35 @@
+name: CI — Build & Test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore WebApplication19/WebApplication19.csproj
+
+      - name: Build
+        run: dotnet build WebApplication19/WebApplication19.csproj --no-restore -c Release
+
+      - name: Run tests
+        run: dotnet test WebApplication19.Tests/WebApplication19.Tests.csproj --no-build -c Release --verbosity normal
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/*.trx"

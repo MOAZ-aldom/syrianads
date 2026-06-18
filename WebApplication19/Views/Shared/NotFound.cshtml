@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "الصفحة غير موجودة";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container" style="text-align:center;padding:80px 20px;">
+    <div style="position:relative;display:inline-block;margin-bottom:30px;">
+        <span style="font-size:9rem;font-weight:900;background:linear-gradient(135deg,var(--primary),var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;display:block;">404</span>
+        <i class="fas fa-search" style="position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);font-size:2.5rem;color:var(--primary);opacity:0.5;"></i>
+    </div>
+
+    <h1 style="font-size:1.6rem;font-weight:900;color:var(--white);margin-bottom:12px;">
+        عذراً، الصفحة التي تبحث عنها غير موجودة
+    </h1>
+    <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:36px;max-width:420px;margin-left:auto;margin-right:auto;">
+        ربما تم حذف الإعلان أو نقله، أو أن الرابط غير صحيح.
+    </p>
+
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+        <a href="/" class="btn-post-ad" style="display:inline-flex;">
+            <i class="fas fa-home"></i> العودة للرئيسية
+        </a>
+        <a href="/Home/Search" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:50px;border:1.5px solid var(--border);color:var(--text-light);font-weight:700;font-size:0.9rem;transition:all 0.3s;">
+            <i class="fas fa-search"></i> تصفح الإعلانات
+        </a>
+    </div>
+</div>

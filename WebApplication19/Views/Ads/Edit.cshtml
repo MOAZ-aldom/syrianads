@@ -1,0 +1,225 @@
+@model SyrianAds.ViewModels.EditAdViewModel
+@{
+    ViewData["Title"] = "تعديل الإعلان";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container" style="max-width:780px;">
+    <div style="margin-bottom:24px;">
+        <h1 style="font-size:1.6rem;font-weight:900;color:var(--dark);">تعديل الإعلان</h1>
+        <p style="color:var(--text-muted);font-size:0.9rem;">
+            <i class="fas fa-info-circle" style="color:var(--warning);"></i>
+            إذا كان إعلانك منشوراً، سيعود للمراجعة بعد التعديل
+        </p>
+    </div>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Basic Info -->
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:20px;">المعلومات الأساسية</h3>
+
+            <div class="form-group">
+                <label asp-for="Title" class="form-label">عنوان الإعلان *</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CategoryId" class="form-label">التصنيف *</label>
+                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control">
+                    <option value="">-- اختر التصنيف --</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="form-label">وصف الإعلان *</label>
+                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+        </div>
+
+        <!-- Price & Location -->
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:20px;">السعر والموقع</h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Price" class="form-label">السعر</label>
+                    <input asp-for="Price" type="number" min="0" step="any" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="PriceCurrency" class="form-label">العملة</label>
+                    <select asp-for="PriceCurrency" class="form-control">
+                        <option value="SYP">ليرة سورية (SYP)</option>
+                        <option value="USD">دولار أمريكي (USD)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="City" class="form-label">المدينة *</label>
+                    <select asp-for="City" class="form-control">
+                        <option value="">-- اختر المدينة --</option>
+                        @foreach (var city in new[] {"دمشق","حلب","حمص","حماة","اللاذقية","طرطوس","دير الزور","الرقة","القامشلي","درعا","السويداء","إدلب","ريف دمشق"})
+                        {
+                            if (Model.City == city)
+                            {
+                                <option value="@city" selected>@city</option>
+                            }
+                            else
+                            {
+                                <option value="@city">@city</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="City" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="District" class="form-label">الحي / المنطقة</label>
+                    <input asp-for="District" class="form-control" placeholder="اختياري" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhoneNumber" class="form-label">رقم التواصل *</label>
+                <div class="phone-input-group">
+                    <select id="countryCodeEdit" class="country-code-select" onchange="updatePhoneEdit()">
+                        <option value="+963">🇸🇾 سوريا +963</option>
+                        <option value="+962">🇯🇴 الأردن +962</option>
+                        <option value="+961">🇱🇧 لبنان +961</option>
+                        <option value="+966">🇸🇦 السعودية +966</option>
+                        <option value="+971">🇦🇪 الإمارات +971</option>
+                        <option value="+90">🇹🇷 تركيا +90</option>
+                        <option value="+20">🇪🇬 مصر +20</option>
+                        <option value="+49">🇩🇪 ألمانيا +49</option>
+                        <option value="+1">🇺🇸 أمريكا +1</option>
+                    </select>
+                    <input id="localPhoneEdit" type="tel" class="form-control" placeholder="9xxxxxxxx"
+                           value="@(Model.PhoneNumber?.TrimStart('+').Substring(Math.Min(3, Model.PhoneNumber?.Length - 1 ?? 0)) ?? "")"
+                           autocomplete="tel" oninput="updatePhoneEdit()" />
+                    <input asp-for="PhoneNumber" type="hidden" id="fullPhoneEdit" />
+                </div>
+                <span asp-validation-for="PhoneNumber" class="field-error"></span>
+            </div>
+        </div>
+
+        <!-- Existing Images -->
+        @if (Model.ExistingImages?.Any() == true)
+        {
+            <div class="form-card" style="margin-bottom:20px;">
+                <h3 class="form-title" style="font-size:1.1rem;margin-bottom:6px;">الصور الحالية</h3>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:16px;">ضع علامة على الصور التي تريد حذفها</p>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                    @foreach (var img in Model.ExistingImages)
+                    {
+                        <div style="position:relative;text-align:center;">
+                            <img src="@img.ImageUrl" style="width:100px;height:80px;object-fit:cover;border-radius:var(--radius-sm);border:2px solid var(--border);">
+                            <div style="margin-top:6px;">
+                                <label style="display:flex;align-items:center;gap:4px;font-size:0.78rem;color:var(--primary);cursor:pointer;">
+                                    <input type="checkbox" name="DeleteImageIds" value="@img.Id"
+                                           style="accent-color:var(--primary);">
+                                    حذف هذه الصورة
+                                </label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- New Images -->
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:6px;">إضافة صور جديدة</h3>
+            <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:16px;">حتى 5 صور إجمالاً</p>
+            <input type="file" id="new-images" name="NewImages" multiple accept="image/*" style="display:none;">
+            <div class="image-upload-area">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <strong>انقر لإضافة صور جديدة</strong>
+            </div>
+            <div id="image-preview"></div>
+        </div>
+
+        <!-- Attributes -->
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:6px;">المواصفات التفصيلية</h3>
+            <div id="attrs-container">
+                @for (int i = 0; i < Model.AttributeKeys.Count; i++)
+                {
+                    <div class="attr-row form-row" id="attr-existing-@i">
+                        <div class="form-group">
+                            <input type="text" name="AttributeKeys[]" class="form-control"
+                                   value="@Model.AttributeKeys[i]" placeholder="مثال: الموديل">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" name="AttributeValues[]" class="form-control"
+                                   value="@Model.AttributeValues[i]" placeholder="القيمة">
+                        </div>
+                        <button type="button" class="btn-sm btn-danger"
+                                onclick="this.closest('.attr-row').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                }
+            </div>
+            <button type="button" id="add-attr-btn" class="btn-sm btn-outline" style="margin-top:10px;">
+                <i class="fas fa-plus"></i> إضافة خاصية
+            </button>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+            <button type="submit" class="btn-primary-full" style="flex:1;">
+                <i class="fas fa-save"></i> حفظ التعديلات
+            </button>
+            <a href="/Ads/MyAds" style="flex:0.4;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:var(--radius-sm);color:var(--text);font-weight:600;border:1.5px solid var(--border);">
+                إلغاء
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+$('.image-upload-area').on('click', function() { $('#new-images').trigger('click'); });
+$('#new-images').on('change', function() {
+    $('#image-preview').empty();
+    for (var i = 0; i < Math.min(this.files.length, 5); i++) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            $('#image-preview').append('<img src="' + e.target.result + '" style="width:100px;height:80px;object-fit:cover;border-radius:8px;margin:4px;">');
+        };
+        reader.readAsDataURL(this.files[i]);
+    }
+});
+
+function updatePhoneEdit() {
+    var code = document.getElementById('countryCodeEdit').value;
+    var local = document.getElementById('localPhoneEdit').value.replace(/^0+/, '').replace(/\s+/g, '');
+    document.getElementById('fullPhoneEdit').value = local ? (code + local) : '';
+}
+document.querySelector('form').addEventListener('submit', function() {
+    updatePhoneEdit();
+});
+// تعيين القيمة الأولية
+(function() {
+    var full = '@Model.PhoneNumber';
+    var select = document.getElementById('countryCodeEdit');
+    var localInput = document.getElementById('localPhoneEdit');
+    if (full) {
+        document.getElementById('fullPhoneEdit').value = full;
+        var codes = ['+963','+966','+971','+962','+961','+90','+20','+49','+46','+1'];
+        for (var i = 0; i < codes.length; i++) {
+            if (full.startsWith(codes[i])) {
+                select.value = codes[i];
+                localInput.value = full.substring(codes[i].length);
+                break;
+            }
+        }
+    }
+})();
+</script>
+}

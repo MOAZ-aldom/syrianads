@@ -1,0 +1,69 @@
+@model SyrianAds.ViewModels.UserProfileViewModel
+@{
+    ViewData["Title"] = "ملف " + Model.User.FullName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Profile Header -->
+<div class="profile-header">
+    <div class="container-xl">
+        <div class="profile-header-inner">
+            <div class="profile-avatar-large">
+                @if (!string.IsNullOrEmpty(Model.User.ProfileImageUrl))
+                {
+                    <img src="@Model.User.ProfileImageUrl" alt="@Model.User.FullName">
+                }
+                else
+                {
+                    <i class="fas fa-user"></i>
+                }
+            </div>
+            <div>
+                <div class="profile-name">@Model.User.FullName</div>
+                <div style="opacity:0.7;font-size:0.9rem;">
+                    <i class="fas fa-map-marker-alt"></i> @(Model.User.City ?? "غير محدد") &nbsp;|&nbsp;
+                    <i class="fas fa-calendar"></i> عضو منذ @Model.User.CreatedAt.Year
+                </div>
+                <div class="profile-stats-row">
+                    <div class="profile-stat">
+                        <strong>@Model.UserAds.Count</strong>
+                        <span>إعلان</span>
+                    </div>
+                    <div class="profile-stat">
+                        <strong>@Model.TotalLikes</strong>
+                        <span>إعجاب</span>
+                    </div>
+                    <div class="profile-stat">
+                        <strong>@Model.TotalViews</strong>
+                        <span>مشاهدة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    <div class="section-title" style="margin-bottom:20px;">
+        <h2>إعلانات @Model.User.FullName</h2>
+        <span style="color:var(--text-muted);font-size:0.9rem;">@Model.UserAds.Count إعلان</span>
+    </div>
+
+    @if (Model.UserAds.Any())
+    {
+        <div class="ads-grid">
+            @foreach (var ad in Model.UserAds)
+            {
+                @await Html.PartialAsync("_AdCard", ad)
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>لا توجد إعلانات منشورة</h3>
+            <p>هذا المستخدم لم ينشر أي إعلانات بعد</p>
+        </div>
+    }
+</div>

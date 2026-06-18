@@ -1,0 +1,124 @@
+@model SyrianAds.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "لوحة تحكم الإدارة";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-xl">
+    <div class="admin-layout">
+
+        @await Html.PartialAsync("_AdminSidebar")
+
+        <div>
+            <h1 style="font-size:1.4rem;font-weight:900;margin-bottom:24px;">مرحباً، المدير</h1>
+
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-blue"><i class="fas fa-users"></i></div>
+                    <strong>@Model.TotalUsers</strong>
+                    <span>مستخدم مسجل</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-green"><i class="fas fa-check-circle"></i></div>
+                    <strong>@Model.ApprovedAds</strong>
+                    <span>إعلان منشور</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-orange"><i class="fas fa-clock"></i></div>
+                    <strong>@Model.PendingAds</strong>
+                    <span>بانتظار المراجعة</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-red"><i class="fas fa-dollar-sign"></i></div>
+                    <strong>$@Model.TotalRevenue.ToString("N2")</strong>
+                    <span>إجمالي الإيرادات</span>
+                </div>
+            </div>
+
+            @if (Model.RecentPendingAds.Any())
+            {
+                <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                        <h3 style="font-size:1rem;font-weight:800;color:var(--text);">إعلانات تحتاج مراجعة</h3>
+                        <a href="/Admin/PendingAds" style="font-size:0.85rem;color:var(--primary);font-weight:600;">عرض الكل</a>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الإعلان</th><th>المستخدم</th><th>التصنيف</th><th>التاريخ</th><th>الإجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ad in Model.RecentPendingAds)
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="/Admin/ReviewAd/@ad.Id" style="font-weight:600;color:var(--text);">@ad.Title</a>
+                                        @{
+                                            var prText = ad.PendingReason switch {
+                                                SyrianAds.Models.AdPendingReason.Edited => "معدّل",
+                                                SyrianAds.Models.AdPendingReason.Republished => "إعادة نشر",
+                                                _ => "جديد"
+                                            };
+                                        }
+                                        <span style="display:block;font-size:0.7rem;color:var(--text-muted);">(@prText)</span>
+                                    </td>
+                                    <td>@ad.User?.FullName</td>
+                                    <td>@ad.Category?.NameAr</td>
+                                    <td style="font-size:0.8rem;">@ad.CreatedAt.ToString("yyyy/MM/dd HH:mm")</td>
+                                    <td>
+                                        <div style="display:flex;gap:6px;">
+                                            <form method="post" action="/Admin/ApproveAd/@ad.Id" style="display:inline;">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-sm btn-success"><i class="fas fa-check"></i> قبول</button>
+                                            </form>
+                                            <button class="btn-sm btn-danger reject-btn" data-id="@ad.Id">
+                                                <i class="fas fa-times"></i> رفض
+                                            </button>
+                                            <a href="/Admin/ReviewAd/@ad.Id" class="btn-sm btn-outline"><i class="fas fa-eye"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:40px;text-align:center;box-shadow:var(--shadow-sm);margin-bottom:24px;">
+                    <i class="fas fa-check-circle" style="font-size:3rem;color:var(--success);margin-bottom:12px;display:block;"></i>
+                    <h3 style="font-weight:700;color:var(--text);">لا توجد إعلانات بانتظار المراجعة</h3>
+                </div>
+            }
+
+            @if (Model.RecentUsers.Any())
+            {
+                <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                        <h3 style="font-size:1rem;font-weight:800;color:var(--text);">أحدث المستخدمين</h3>
+                        <a href="/Admin/Users" style="font-size:0.85rem;color:var(--primary);font-weight:600;">إدارة المستخدمين</a>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>الاسم</th><th>البريد</th><th>المدينة</th><th>تاريخ التسجيل</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.RecentUsers)
+                            {
+                                <tr>
+                                    <td><strong>@user.FullName</strong></td>
+                                    <td style="font-size:0.85rem;">@user.Email</td>
+                                    <td>@(user.City ?? "-")</td>
+                                    <td style="font-size:0.8rem;">@user.CreatedAt.ToString("yyyy/MM/dd")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+@Html.AntiForgeryToken()

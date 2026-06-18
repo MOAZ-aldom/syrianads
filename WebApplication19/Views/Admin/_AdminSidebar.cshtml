@@ -1,0 +1,49 @@
+@{
+    var p = ViewBag.Permissions as SyrianAds.Models.AdminPermissions;
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    int openComplaints = ViewBag.OpenComplaintsCount is int oc ? oc : 0;
+}
+<div class="admin-sidebar">
+    <div class="admin-brand"><i class="fas fa-shield-alt"></i> لوحة الإدارة</div>
+    <a href="/Admin" class="@(action == "Index" ? "active" : "")">
+        <i class="fas fa-chart-bar"></i> الرئيسية
+    </a>
+    @if (p == null || p.CanApproveAds)
+    {
+        <a href="/Admin/PendingAds" class="@(action == "PendingAds" || action == "ReviewAd" ? "active" : "")">
+            <i class="fas fa-clock"></i> الإعلانات المنتظرة
+        </a>
+    }
+    @if (p == null || p.CanApproveAds || p.CanDeleteAds)
+    {
+        <a href="/Admin/AllAds" class="@(action == "AllAds" ? "active" : "")">
+            <i class="fas fa-list"></i> جميع الإعلانات
+        </a>
+    }
+    @if (p == null || p.CanManageUsers)
+    {
+        <a href="/Admin/Users" class="@(action == "Users" || action == "EditPermissions" ? "active" : "")">
+            <i class="fas fa-users"></i> المستخدمون
+        </a>
+    }
+    @if (p == null || p.CanViewStatistics)
+    {
+        <a href="/Admin/Statistics" class="@(action == "Statistics" ? "active" : "")">
+            <i class="fas fa-chart-pie"></i> التقارير
+        </a>
+    }
+    <a href="/Admin/Complaints" class="@(action is "Complaints" or "ComplaintDetails" ? "active" : "")"
+       style="display:flex;align-items:center;justify-content:space-between;">
+        <span><i class="fas fa-flag"></i> الشكاوى</span>
+        @if (openComplaints > 0)
+        {
+            <span style="background:var(--danger);color:var(--white);border-radius:50px;font-size:0.7rem;font-weight:700;padding:1px 7px;min-width:20px;text-align:center;">
+                @openComplaints
+            </span>
+        }
+    </a>
+    <a href="/Admin/AuditLogs" class="@(action == "AuditLogs" ? "active" : "")">
+        <i class="fas fa-history"></i> سجل العمليات
+    </a>
+    <a href="/"><i class="fas fa-home"></i> الموقع الرئيسي</a>
+</div>

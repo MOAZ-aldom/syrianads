@@ -1,0 +1,151 @@
+@model SyrianAds.Models.Complaint
+@{
+    ViewData["Title"] = "تفاصيل الشكوى";
+    string TypeLabel(SyrianAds.Models.ComplaintType t) => t switch
+    {
+        SyrianAds.Models.ComplaintType.AdViolation    => "إعلان مخالف",
+        SyrianAds.Models.ComplaintType.UserBehavior   => "سلوك مسيء",
+        SyrianAds.Models.ComplaintType.TechnicalIssue => "مشكلة تقنية",
+        SyrianAds.Models.ComplaintType.PaymentIssue   => "مشكلة دفع",
+        _                                              => "أخرى"
+    };
+    var (sColor, sLabel) = Model.Status switch
+    {
+        SyrianAds.Models.ComplaintStatus.Open     => ("var(--warning)", "مفتوحة"),
+        SyrianAds.Models.ComplaintStatus.InReview => ("#38bdf8", "قيد المراجعة"),
+        SyrianAds.Models.ComplaintStatus.Resolved => ("var(--success)", "محلولة"),
+        SyrianAds.Models.ComplaintStatus.Closed   => ("var(--text-muted)", "مغلقة"),
+        _ => ("var(--text-muted)", "")
+    };
+}
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+
+    <div class="admin-main">
+        <!-- Header -->
+        <div class="admin-header">
+            <div>
+                <a href="/Admin/Complaints" style="font-size:0.85rem;color:var(--text-muted);">
+                    <i class="fas fa-arrow-right"></i> العودة للشكاوى
+                </a>
+                <h1 class="admin-title" style="margin-top:8px;">
+                    <i class="fas fa-flag" style="color:var(--danger);"></i> شكوى #@Model.Id
+                </h1>
+            </div>
+            <span style="background:rgba(255,255,255,0.05);color:@sColor;border:1px solid @sColor;padding:6px 18px;border-radius:50px;font-size:0.85rem;font-weight:700;">
+                @sLabel
+            </span>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="flash-message flash-success">@TempData["Success"]</div>
+        }
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+            <!-- معلومات المستخدم -->
+            <div class="admin-card" style="padding:20px;">
+                <h3 style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;font-weight:600;">
+                    <i class="fas fa-user"></i> المستخدم
+                </h3>
+                <div style="font-size:1rem;font-weight:700;color:var(--white);">@Model.User?.FullName</div>
+                <div style="font-size:0.85rem;color:var(--text-muted);">@Model.User?.Email</div>
+                <a href="/Admin/Users" style="font-size:0.8rem;color:var(--neon);margin-top:6px;display:inline-block;">
+                    <i class="fas fa-external-link-alt"></i> عرض ملف المستخدم
+                </a>
+            </div>
+
+            <!-- معلومات الشكوى -->
+            <div class="admin-card" style="padding:20px;">
+                <h3 style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;font-weight:600;">
+                    <i class="fas fa-info-circle"></i> تفاصيل
+                </h3>
+                <div style="font-size:0.85rem;color:var(--text);line-height:1.8;">
+                    <div><strong>النوع:</strong> @TypeLabel(Model.Type)</div>
+                    <div><strong>التاريخ:</strong> @Model.CreatedAt.ToString("yyyy/MM/dd — HH:mm")</div>
+                    @if (Model.Ad != null)
+                    {
+                        <div>
+                            <strong>الإعلان المرتبط:</strong>
+                            <a href="/Ads/Details/@Model.AdId" style="color:var(--neon);">@Model.Ad.Title</a>
+                        </div>
+                    }
+                    @if (Model.Admin != null)
+                    {
+                        <div><strong>المستجيب:</strong> @Model.Admin.FullName</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- نص الشكوى -->
+        <div class="admin-card" style="padding:24px;margin-bottom:20px;">
+            <h3 style="font-size:1rem;font-weight:700;color:var(--white);margin-bottom:14px;">
+                <i class="fas fa-comment-alt"></i> @Model.Title
+            </h3>
+            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;line-height:1.9;color:var(--text);">
+                @Model.Message
+            </div>
+        </div>
+
+        <!-- رد الإدارة السابق -->
+        @if (Model.AdminReply != null)
+        {
+            <div class="admin-card" style="padding:20px;margin-bottom:20px;border-color:rgba(6,214,160,0.3);background:rgba(6,214,160,0.04);">
+                <div style="font-size:0.85rem;color:var(--accent);font-weight:700;margin-bottom:10px;">
+                    <i class="fas fa-reply"></i> الرد المُرسَل — @Model.RepliedAt?.ToString("yyyy/MM/dd HH:mm")
+                </div>
+                <p style="color:var(--text);line-height:1.8;margin:0;">@Model.AdminReply</p>
+            </div>
+        }
+
+        <!-- نموذج الرد -->
+        @if (Model.Status != SyrianAds.Models.ComplaintStatus.Closed)
+        {
+            <div class="admin-card" style="padding:24px;">
+                <h3 style="font-size:1rem;font-weight:700;color:var(--white);margin-bottom:18px;">
+                    <i class="fas fa-paper-plane"></i> @(Model.AdminReply != null ? "تعديل الرد" : "إرسال رد")
+                </h3>
+                <form method="post" action="/Admin/ReplyComplaint/@Model.Id">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        <label class="form-label">نص الرد <span style="color:var(--danger);">*</span></label>
+                        <textarea name="reply" class="form-control" rows="5" required
+                                  placeholder="اكتب ردك على الشكوى...">@Model.AdminReply</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">تغيير الحالة</label>
+                        <select name="newStatus" class="form-control">
+                            <option value="InReview" selected="@(Model.Status == SyrianAds.Models.ComplaintStatus.InReview)">قيد المراجعة</option>
+                            <option value="Resolved" selected="@(Model.Status == SyrianAds.Models.ComplaintStatus.Resolved)">محلولة</option>
+                            <option value="Closed">مغلقة</option>
+                        </select>
+                    </div>
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="submit" class="btn-primary-full" style="flex:1;min-width:160px;">
+                            <i class="fas fa-paper-plane"></i> إرسال الرد
+                        </button>
+                        <form method="post" action="/Admin/CloseComplaint/@Model.Id" style="flex:1;min-width:140px;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-primary-full"
+                                    style="background:rgba(244,63,94,0.15);color:var(--danger);border:1px solid rgba(244,63,94,0.3);width:100%;">
+                                <i class="fas fa-times-circle"></i> إغلاق الشكوى
+                            </button>
+                        </form>
+                    </div>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="admin-card" style="padding:20px;text-align:center;color:var(--text-muted);">
+                <i class="fas fa-lock" style="font-size:1.5rem;margin-bottom:8px;display:block;"></i>
+                هذه الشكوى مغلقة ولا يمكن الرد عليها.
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,184 @@
+@model SyrianAds.ViewModels.CreateAdViewModel
+@{
+    ViewData["Title"] = "نشر إعلان جديد";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container" style="max-width:780px;">
+    <div style="margin-bottom:24px;">
+        <h1 style="font-size:1.6rem;font-weight:900;color:var(--dark);">نشر إعلان جديد</h1>
+        <p style="color:var(--text-muted);font-size:0.9rem;">
+            <i class="fas fa-clock" style="color:var(--warning);"></i>
+            سيتم مراجعة إعلانك من قبل الإدارة — ينتهي تلقائياً بعد 30 يوماً من النشر
+        </p>
+    </div>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:20px;">المعلومات الأساسية</h3>
+            <div class="form-group">
+                <label asp-for="Title" class="form-label">عنوان الإعلان *</label>
+                <input asp-for="Title" class="form-control" placeholder="مثال: سيارة تويوتا 2020 للبيع" />
+                <span asp-validation-for="Title" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CategoryId" class="form-label">التصنيف *</label>
+                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control" id="category-select">
+                    <option value="">-- اختر التصنيف --</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="form-label">وصف الإعلان *</label>
+                <textarea asp-for="Description" class="form-control" rows="5" placeholder="اكتب وصفاً تفصيلياً..."></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:20px;">السعر والموقع</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Price" class="form-label">السعر</label>
+                    <input asp-for="Price" type="number" min="0" step="any" class="form-control" placeholder="السعر مطلوب" />
+                    <span asp-validation-for="Price" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="PriceCurrency" class="form-label">العملة</label>
+                    <select asp-for="PriceCurrency" class="form-control">
+                        <option value="SYP">ليرة سورية (SYP)</option>
+                        <option value="USD">دولار أمريكي (USD)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="City" class="form-label">المدينة *</label>
+                    <select asp-for="City" class="form-control">
+                        <option value="">-- اختر المدينة --</option>
+                        <option value="دمشق">دمشق</option>
+                        <option value="حلب">حلب</option>
+                        <option value="حمص">حمص</option>
+                        <option value="حماة">حماة</option>
+                        <option value="اللاذقية">اللاذقية</option>
+                        <option value="طرطوس">طرطوس</option>
+                        <option value="دير الزور">دير الزور</option>
+                        <option value="الرقة">الرقة</option>
+                        <option value="القامشلي">القامشلي</option>
+                        <option value="درعا">درعا</option>
+                        <option value="السويداء">السويداء</option>
+                        <option value="إدلب">إدلب</option>
+                        <option value="ريف دمشق">ريف دمشق</option>
+                    </select>
+                    <span asp-validation-for="City" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="District" class="form-label">الحي / المنطقة</label>
+                    <input asp-for="District" class="form-control" placeholder="اختياري" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="PhoneNumber" class="form-label">رقم التواصل *</label>
+                <div class="phone-input-group">
+                    <select id="countryCodeAd" class="country-code-select" onchange="updatePhoneAd()">
+                        <option value="+963">🇸🇾 سوريا +963</option>
+                        <option value="+962">🇯🇴 الأردن +962</option>
+                        <option value="+961">🇱🇧 لبنان +961</option>
+                        <option value="+966">🇸🇦 السعودية +966</option>
+                        <option value="+971">🇦🇪 الإمارات +971</option>
+                        <option value="+90">🇹🇷 تركيا +90</option>
+                        <option value="+20">🇪🇬 مصر +20</option>
+                        <option value="+49">🇩🇪 ألمانيا +49</option>
+                        <option value="+46">🇸🇪 السويد +46</option>
+                        <option value="+1">🇺🇸 أمريكا +1</option>
+                    </select>
+                    <input id="localPhoneAd" type="tel" class="form-control" placeholder="9xxxxxxxx" autocomplete="tel" oninput="updatePhoneAd()" />
+                    <input asp-for="PhoneNumber" type="hidden" id="fullPhoneAd" />
+                </div>
+                <span asp-validation-for="PhoneNumber" class="field-error"></span>
+                <small style="color:var(--text-muted);font-size:0.78rem;display:block;margin-top:4px;">
+                    <i class="fas fa-info-circle"></i> أدخل الرقم بدون الصفر الأول (مثال: 991234567)
+                </small>
+            </div>
+        </div>
+
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:6px;">المواصفات التفصيلية</h3>
+            <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:16px;" id="attrs-hint">
+                اختر التصنيف أولاً لظهور الحقول المناسبة
+            </p>
+            <div id="dynamic-fields"></div>
+            <div id="attrs-container"></div>
+            <button type="button" id="add-attr-btn" class="btn-sm btn-outline" style="margin-top:10px;">
+                <i class="fas fa-plus"></i> إضافة خاصية مخصصة
+            </button>
+        </div>
+
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:6px;">صور الإعلان</h3>
+            <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:16px;">أضف حتى 5 صور</p>
+            <input type="file" id="ad-images" name="Images" multiple accept="image/*" style="display:none;">
+            <div class="image-upload-area">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <strong>انقر لرفع الصور</strong>
+            </div>
+            <div id="image-preview"></div>
+        </div>
+
+        <button type="submit" class="btn-primary-full">
+            <i class="fas fa-paper-plane"></i> إرسال الإعلان للمراجعة
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+const categoryFields = {
+    7:  [{n:'الموديل (السنة)',p:'مثال: 2020'},{n:'الشركة المصنعة',p:'مثال: تويوتا'},{n:'اللون',p:'مثال: أبيض'},{n:'الكيلومتر',p:'50,000 كم'},{n:'ناقل الحركة',p:'يدوي / أوتوماتيك'},{n:'نوع الوقود',p:'بنزين / ديزل'},{n:'الحالة',p:'ممتازة / جيدة'}],
+    8:  [{n:'الموديل',p:'2021'},{n:'الشركة',p:'هوندا'},{n:'اللون',p:'أحمر'},{n:'سعة المحرك',p:'150cc'}],
+    9:  [{n:'النوع',p:'شاحنة / باص'},{n:'الحمولة',p:'مثال: 5 طن'},{n:'الموديل',p:'2018'}],
+    11: [{n:'المساحة م²',p:'120'},{n:'عدد الغرف',p:'3'},{n:'الطابق',p:'الثالث'},{n:'عمر البناء',p:'5 سنوات'},{n:'موقف سيارة',p:'يوجد / لا يوجد'}],
+    12: [{n:'المساحة م²',p:'80'},{n:'عدد الغرف',p:'2'},{n:'الطابق',p:'الأول'},{n:'مفروشة',p:'نعم / لا'},{n:'الدفع',p:'شهري / سنوي'}],
+    13: [{n:'المساحة م²',p:'500'},{n:'نوع الأرض',p:'سكني / زراعي / تجاري'},{n:'وثيقة الملكية',p:'نعم / لا'}],
+    14: [{n:'المساحة م²',p:'50'},{n:'الطابق',p:'الأرضي'},{n:'نشاط تجاري مقترح',p:'مطعم / محل ملابس'}],
+    15: [{n:'الشركة',p:'Samsung'},{n:'الموديل',p:'Galaxy S23'},{n:'السعة',p:'128GB'},{n:'الذاكرة',p:'8GB'},{n:'الحالة',p:'جديد / مستعمل'}],
+    16: [{n:'الشركة',p:'Lenovo'},{n:'الموديل',p:'ThinkPad'},{n:'المعالج',p:'Intel i7'},{n:'الذاكرة',p:'16GB'},{n:'التخزين',p:'512GB SSD'},{n:'الحالة',p:'جديد / مستعمل'}],
+    17: [{n:'الشركة',p:'Samsung'},{n:'حجم الشاشة',p:'55 بوصة'},{n:'الدقة',p:'4K'},{n:'الحالة',p:'جديد / مستعمل'}],
+    18: [{n:'نوع الخدمة',p:'بناء / ترميم / دهان'},{n:'سنوات الخبرة',p:'10'},{n:'يمتلك معدات',p:'نعم / لا'}],
+    19: [{n:'نوع التنظيف',p:'منازل / مكاتب'},{n:'الأدوات متوفرة',p:'نعم / لا'},{n:'عدد العمال',p:'2'}],
+    20: [{n:'المادة / التخصص',p:'رياضيات / إنجليزي'},{n:'المرحلة',p:'ابتدائي / ثانوي / جامعي'},{n:'طريقة التدريس',p:'حضوري / أونلاين'},{n:'مكان التدريس',p:'منزل الطالب / مركز'},{n:'سنوات الخبرة',p:'5'}],
+    21: [{n:'نوع النقل',p:'أثاث / بضائع'},{n:'نوع السيارة',p:'بيك آب / شاحنة'},{n:'المناطق',p:'داخل المدينة / بين المدن'}],
+};
+
+function buildDynamicFields(catId) {
+    var container = document.getElementById('dynamic-fields');
+    var hint = document.getElementById('attrs-hint');
+    container.innerHTML = '';
+    var fields = categoryFields[catId];
+    if (!fields || !fields.length) { hint.textContent = 'أضف مواصفات مخصصة إذا أردت'; return; }
+    hint.textContent = 'حقول خاصة بهذا التصنيف:';
+    fields.forEach(function(f) {
+        var row = document.createElement('div');
+        row.className = 'form-row';
+        row.style.marginBottom = '12px';
+        row.innerHTML = '<div class="form-group"><label class="form-label">' + f.n + '</label><input type="hidden" name="AttributeKeys[]" value="' + f.n + '"></div><div class="form-group"><label class="form-label">القيمة</label><input type="text" name="AttributeValues[]" class="form-control" placeholder="' + f.p + '"></div>';
+        container.appendChild(row);
+    });
+}
+
+document.getElementById('category-select').addEventListener('change', function() {
+    buildDynamicFields(parseInt(this.value));
+});
+
+function updatePhoneAd() {
+    var code = document.getElementById('countryCodeAd').value;
+    var local = document.getElementById('localPhoneAd').value.replace(/^0+/, '').replace(/\s+/g, '');
+    document.getElementById('fullPhoneAd').value = local ? (code + local) : '';
+}
+document.querySelector('form').addEventListener('submit', function() {
+    updatePhoneAd();
+});
+</script>
+}

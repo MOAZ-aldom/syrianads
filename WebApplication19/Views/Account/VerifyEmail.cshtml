@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "تأكيد البريد الإلكتروني";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container form-page">
+    <div class="form-card" style="text-align:center;">
+        <div style="width:80px;height:80px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:var(--primary);">
+            <i class="fas fa-envelope-open-text"></i>
+        </div>
+
+        <h1 class="form-title">تأكيد البريد الإلكتروني</h1>
+        <p class="form-subtitle">
+            تم إرسال رمز تحقق مكون من 6 أرقام إلى:<br>
+            <strong style="color:var(--neon);">@ViewBag.Email</strong>
+        </p>
+
+        @if (TempData["VerificationCode"] != null)
+        {
+            <div style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.4);border-radius:var(--radius);padding:16px;margin-bottom:18px;">
+                <p style="font-size:0.85rem;color:var(--warning);font-weight:600;margin-bottom:6px;">
+                    <i class="fas fa-exclamation-triangle"></i> تعذّر إرسال الإيميل — رمزك المؤقت:
+                </p>
+                <p style="font-size:2.2rem;font-weight:900;letter-spacing:10px;color:var(--warning);margin:0;">
+                    @TempData["VerificationCode"]
+                </p>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;">
+                    انسخ هذا الرمز وأدخله أدناه. صالح 15 دقيقة فقط.
+                </p>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;color:var(--danger);font-size:0.9rem;">
+                <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            </div>
+        }
+
+        <form asp-action="VerifyEmail" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label class="form-label">أدخل رمز التحقق</label>
+                <input type="text" name="code" class="form-control"
+                       placeholder="× × × × × ×"
+                       maxlength="6" required
+                       style="text-align:center;font-size:1.8rem;font-weight:700;letter-spacing:8px;">
+                <p style="font-size:0.8rem;color:var(--text-muted);margin-top:6px;">
+                    <i class="fas fa-clock"></i> صالح لمدة 15 دقيقة
+                </p>
+            </div>
+            <button type="submit" class="btn-primary-full">
+                <i class="fas fa-check-circle"></i> تأكيد الحساب
+            </button>
+        </form>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <p style="font-size:0.88rem;color:var(--text-muted);">لم يصلك الرمز؟</p>
+            <form asp-action="ResendVerificationCode" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" style="background:none;border:none;color:var(--primary);font-weight:600;font-size:0.9rem;cursor:pointer;font-family:var(--font);">
+                    <i class="fas fa-redo"></i> إعادة إرسال الرمز
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Auto-focus and auto-submit when 6 digits entered
+document.querySelector('input[name="code"]').addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g, '');
+    if (this.value.length === 6) {
+        this.closest('form').submit();
+    }
+});
+</script>
+}

@@ -1,0 +1,78 @@
+@model IEnumerable<SyrianAds.Models.Notification>
+@{
+    ViewData["Title"] = "الإشعارات";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-xl">
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar-nav">
+            <a href="/Account/Profile"><i class="fas fa-user"></i> ملفي الشخصي</a>
+            <a href="/Ads/MyAds"><i class="fas fa-list"></i> إعلاناتي</a>
+            <a href="/Ads/Create"><i class="fas fa-plus-circle"></i> نشر إعلان</a>
+            <a href="/Account/Notifications" class="active"><i class="fas fa-bell"></i> الإشعارات</a>
+        </div>
+
+        <!-- Content -->
+        <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+                <h2 style="font-size:1.3rem;font-weight:900;">
+                    الإشعارات (@Model.Count())
+                </h2>
+                @if (Model.Any())
+                {
+                    <form method="post" action="@(User.IsInRole("Admin") ? "/Admin/ClearNotifications" : "/Account/ClearNotifications")">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-sm btn-danger"
+                                onclick="return confirm('هل تريد حذف جميع الإشعارات؟')">
+                            <i class="fas fa-trash"></i> مسح الكل
+                        </button>
+                    </form>
+                }
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <h3>لا توجد إشعارات</h3>
+                    <p>ستظهر هنا إشعارات قبول أو رفض إعلاناتك</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var n in Model)
+                {
+                    <div style="background:var(--card-bg);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;box-shadow:var(--shadow-sm);border:1px solid var(--border);display:flex;align-items:flex-start;gap:14px;border-right:4px solid @(n.IsRead ? "var(--border)" : "var(--primary)");">
+                        <div style="width:40px;height:40px;border-radius:50%;background:@(n.IsRead ? "var(--bg)" : "var(--primary-light)");display:flex;align-items:center;justify-content:center;flex-shrink:0;color:@(n.IsRead ? "var(--text-muted)" : "var(--primary)");">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px;color:var(--text);">@n.Title</div>
+                            <div style="font-size:0.87rem;color:var(--text-muted);margin-bottom:6px;">@n.Message</div>
+                            <div style="font-size:0.78rem;color:var(--text-muted);">
+                                <i class="fas fa-clock"></i> @n.CreatedAt.ToString("yyyy/MM/dd HH:mm")
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-shrink:0;">
+                            @if (!string.IsNullOrEmpty(n.Link))
+                            {
+                                <a href="@n.Link" class="btn-sm btn-outline">
+                                    <i class="fas fa-arrow-left"></i> عرض
+                                </a>
+                            }
+                            <form method="post" action="/Account/DeleteNotification/@n.Id" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-sm btn-danger" title="حذف">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+

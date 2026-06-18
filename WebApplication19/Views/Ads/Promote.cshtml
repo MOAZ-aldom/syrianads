@@ -1,0 +1,134 @@
+@model SyrianAds.ViewModels.PromoteAdViewModel
+@{
+    ViewData["Title"] = "ترويج الإعلان";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container" style="max-width:700px;">
+    <h1 style="font-size:1.5rem;font-weight:900;margin-bottom:6px;"><i class="fas fa-rocket" style="color:var(--accent);"></i> ترويج الإعلان</h1>
+    <p style="color:var(--text-muted);margin-bottom:24px;font-size:0.9rem;">إعلانك: <strong>@Model.AdTitle</strong></p>
+
+    <form asp-action="Promote" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="AdId" />
+        <input type="hidden" asp-for="AdTitle" />
+
+        <div asp-validation-summary="All" class="field-error" style="margin-bottom:16px;"></div>
+
+        <!-- Promotion Plans -->
+        <div class="form-card" style="margin-bottom:20px;">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:16px;">اختر مدة الترويج</h3>
+
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+                @foreach (var plan in new[] { (7, "2.00"), (15, "3.50"), (30, "6.00") })
+                {
+                    <label style="border:2px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;cursor:pointer;transition:all 0.2s;"
+                           class="plan-label">
+                        <input type="radio" name="Days" value="@plan.Item1"
+                               @(plan.Item1 == 7 ? "checked" : "")
+                               style="display:none;" class="plan-radio">
+                        <div style="font-size:1.3rem;font-weight:900;color:var(--dark);">@plan.Item1</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">يوم</div>
+                        <div style="font-size:1rem;font-weight:700;color:var(--primary);margin-top:4px;">$@plan.Item2</div>
+                    </label>
+                }
+            </div>
+
+            <div style="background:var(--primary-light);border-radius:var(--radius-sm);padding:12px;font-size:0.85rem;color:var(--primary);">
+                <i class="fas fa-info-circle"></i>
+                إعلانك المروج سيظهر في أعلى نتائج البحث وفي الإعلانات المميزة على الصفحة الرئيسية
+            </div>
+        </div>
+
+        <!-- Mock Payment Form -->
+        <div class="form-card">
+            <h3 class="form-title" style="font-size:1.1rem;margin-bottom:6px;">
+                <i class="fas fa-credit-card"></i> بيانات الدفع (محاكاة)
+            </h3>
+            <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:20px;">
+                هذه محاكاة لبوابة الدفع الإلكتروني — يتم التحقق من البيانات ورصيد الحساب من جدول بنكي تجريبي مخزّن بقاعدة البيانات
+            </p>
+
+            <div style="background:var(--primary-light);border-radius:var(--radius-sm);padding:12px;font-size:0.8rem;color:var(--primary);margin-bottom:20px;">
+                <i class="fas fa-info-circle"></i> بطاقات تجريبية للاختبار:
+                <br>• 4111 1111 1111 1111 — MOAZ ALDOM — 12/27 — CVV: 123 (رصيد كافٍ)
+                <br>• 4222 2222 2222 2222 — TEST USER — 10/26 — CVV: 456 (رصيد قليل)
+                <br>• 4000 0000 0000 0002 — NO BALANCE — 01/26 — CVV: 111 (بدون رصيد)
+            </div>
+
+            <!-- Card Visual -->
+            <div class="payment-card" style="margin-bottom:20px;">
+                <div class="card-chip"></div>
+                <div class="card-number-display" id="card-display">**** **** **** ****</div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+                    <span id="card-name-display">اسم حامل البطاقة</span>
+                    <span id="expiry-display">MM/YY</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">رقم البطاقة *</label>
+                <input asp-for="CardNumber" id="card-number" class="form-control"
+                       placeholder="0000 0000 0000 0000" maxlength="19" style="letter-spacing:2px;font-family:monospace;" />
+                <span asp-validation-for="CardNumber" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">اسم حامل البطاقة *</label>
+                <input asp-for="CardHolder" id="card-holder" class="form-control" placeholder="MOHAMMED AHMED" />
+                <span asp-validation-for="CardHolder" class="field-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">تاريخ الانتهاء *</label>
+                    <input asp-for="ExpiryDate" id="expiry-date" class="form-control" placeholder="MM/YY" maxlength="5" />
+                    <span asp-validation-for="ExpiryDate" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CVV *</label>
+                    <input asp-for="CVV" class="form-control" placeholder="123" maxlength="4" type="password" />
+                    <span asp-validation-for="CVV" class="field-error"></span>
+                </div>
+            </div>
+
+            <div style="background:var(--dark);color:white;border-radius:var(--radius-sm);padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.9rem;">المبلغ الإجمالي</span>
+                <span style="font-size:1.4rem;font-weight:900;color:var(--accent);">$<span id="total-amount">2.00</span></span>
+            </div>
+
+            <button type="submit" class="btn-primary-full" style="background:var(--success);">
+                <i class="fas fa-lock"></i> إتمام الدفع وتفعيل الترويج
+            </button>
+
+            <p style="text-align:center;margin-top:12px;font-size:0.78rem;color:var(--text-muted);">
+                <i class="fas fa-shield-alt"></i> هذه محاكاة آمنة للدفع الإلكتروني
+            </p>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+// Live card preview
+$('#card-number').on('input', function() {
+  $('#card-display').text($(this).val() || '**** **** **** ****');
+});
+$('#card-holder').on('input', function() {
+  $('#card-name-display').text($(this).val() || 'اسم حامل البطاقة');
+});
+$('#expiry-date').on('input', function() {
+  $('#expiry-display').text($(this).val() || 'MM/YY');
+});
+
+// Plan selection
+$('.plan-radio').on('change', function() {
+  var days = $(this).val();
+  var prices = {7: '2.00', 15: '3.50', 30: '6.00'};
+  $('#total-amount').text(prices[days]);
+  $('.plan-label').css({borderColor: 'var(--border)', background: 'white'});
+  $(this).closest('.plan-label').css({borderColor: 'var(--primary)', background: 'var(--primary-light)'});
+});
+$('.plan-radio:checked').trigger('change');
+</script>
+}

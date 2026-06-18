@@ -1,0 +1,95 @@
+@model IEnumerable<SyrianAds.Models.AuditLog>
+@{
+    ViewData["Title"] = "سجل العمليات";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int totalCount = ViewBag.TotalCount ?? 0;
+
+    string ActionBadge(string action) => action switch
+    {
+        "ApproveAd"   => "<span style='background:rgba(6,214,160,0.15);color:#06d6a0;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:700;'>قبول إعلان</span>",
+        "RejectAd"    => "<span style='background:rgba(244,63,94,0.12);color:#f43f5e;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:700;'>رفض إعلان</span>",
+        "BlockUser"   => "<span style='background:rgba(251,191,36,0.12);color:#fbbf24;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:700;'>حظر مستخدم</span>",
+        "UnblockUser" => "<span style='background:rgba(56,189,248,0.12);color:#38bdf8;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:700;'>رفع الحظر</span>",
+        _             => $"<span style='background:rgba(255,255,255,0.06);color:#94a3b8;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:700;'>{action}</span>",
+    };
+}
+
+<div class="container-xl">
+    <div class="admin-layout">
+        @await Html.PartialAsync("_AdminSidebar")
+
+        <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+                <h1 style="font-size:1.3rem;font-weight:900;color:var(--white);">
+                    <i class="fas fa-history" style="color:var(--primary);margin-left:8px;"></i>
+                    سجل العمليات الإدارية
+                </h1>
+                <span class="results-count-badge">@totalCount عملية مسجلة</span>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div style="background:var(--card-bg);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الإجراء</th>
+                                <th>التفاصيل</th>
+                                <th>النوع</th>
+                                <th>المدير</th>
+                                <th>التاريخ والوقت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model)
+                            {
+                                <tr>
+                                    <td>@Html.Raw(ActionBadge(log.Action))</td>
+                                    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                        @log.Details
+                                    </td>
+                                    <td style="color:var(--text-muted);font-size:0.82rem;">@log.EntityType #@log.EntityId</td>
+                                    <td>
+                                        <span style="font-weight:600;color:var(--neon);">@log.Admin?.FullName</span>
+                                    </td>
+                                    <td style="color:var(--text-muted);font-size:0.82rem;white-space:nowrap;">
+                                        @log.CreatedAt.ToString("yyyy/MM/dd — HH:mm")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (totalPages > 1)
+                {
+                    <div class="pagination" style="margin-top:30px;">
+                        @if (currentPage > 1)
+                        {
+                            <a href="/Admin/AuditLogs?page=@(currentPage - 1)"><i class="fas fa-chevron-right"></i></a>
+                        }
+                        @for (int p = Math.Max(1, currentPage - 2); p <= Math.Min(totalPages, currentPage + 2); p++)
+                        {
+                            if (p == currentPage) { <span class="current">@p</span> }
+                            else { <a href="/Admin/AuditLogs?page=@p">@p</a> }
+                        }
+                        @if (currentPage < totalPages)
+                        {
+                            <a href="/Admin/AuditLogs?page=@(currentPage + 1)"><i class="fas fa-chevron-left"></i></a>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-history"></i>
+                    <h3>لا توجد عمليات مسجلة بعد</h3>
+                    <p>ستظهر هنا كل الإجراءات الإدارية</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

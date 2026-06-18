@@ -1,0 +1,140 @@
+@model IEnumerable<SyrianAds.Models.Ad>
+@{
+    ViewData["Title"] = "إعلاناتي";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-xl">
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar-nav">
+            <a href="/Account/Profile"><i class="fas fa-user"></i> ملفي الشخصي</a>
+            <a href="/Ads/MyAds" class="active"><i class="fas fa-list"></i> إعلاناتي</a>
+            <a href="/Ads/Create"><i class="fas fa-plus-circle"></i> نشر إعلان</a>
+            <a href="/Account/Notifications"><i class="fas fa-bell"></i> الإشعارات</a>
+        </div>
+
+        <!-- Content -->
+        <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                <h2 style="font-size:1.3rem;font-weight:900;">إعلاناتي (@Model.Count())</h2>
+                <a href="/Ads/Create" class="btn-post-ad" style="padding:9px 18px;font-size:0.85rem;">
+                    <i class="fas fa-plus"></i> إعلان جديد
+                </a>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>لا توجد إعلانات</h3>
+                    <p>لم تنشر أي إعلانات بعد</p>
+                    <a href="/Ads/Create" class="btn-post-ad" style="display:inline-flex;margin-top:16px;">
+                        <i class="fas fa-plus"></i> انشر إعلانك الأول
+                    </a>
+                </div>
+            }
+
+            @foreach (var ad in Model)
+            {
+                var mainImg = ad.Images?.FirstOrDefault(i => i.IsMain) ?? ad.Images?.FirstOrDefault();
+                <div class="my-ads-card">
+                    @if (mainImg != null)
+                    {
+                        <img src="@mainImg.ImageUrl" class="my-ads-card-img" alt="@ad.Title">
+                    }
+                    else
+                    {
+                        <div class="my-ads-card-img" style="display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text-muted);font-size:1.5rem;">
+                            <i class="fas fa-image"></i>
+                        </div>
+                    }
+
+                    <div class="my-ads-card-body">
+                        <div class="my-ads-card-title">@ad.Title</div>
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                            @{
+                                var statusClass = ad.Status switch {
+                                    SyrianAds.Models.AdStatus.Approved => "status-approved",
+                                    SyrianAds.Models.AdStatus.Rejected => "status-rejected",
+                                    SyrianAds.Models.AdStatus.Blocked  => "status-rejected",
+                                    SyrianAds.Models.AdStatus.Expired  => "status-expired",
+                                    _ => "status-pending"
+                                };
+                                var pendingContext = ad.PendingReason switch {
+                                    SyrianAds.Models.AdPendingReason.Edited => "⏳ بانتظار مراجعة التعديل",
+                                    SyrianAds.Models.AdPendingReason.Republished => "⏳ بانتظار مراجعة إعادة النشر",
+                                    _ => "⏳ بانتظار المراجعة"
+                                };
+                                var statusText = ad.Status switch {
+                                    SyrianAds.Models.AdStatus.Approved => "✓ منشور",
+                                    SyrianAds.Models.AdStatus.Rejected => "✗ مرفوض",
+                                    SyrianAds.Models.AdStatus.Blocked  => "🚫 محظور من الإدارة",
+                                    SyrianAds.Models.AdStatus.Expired  => "⌛ منتهي الصلاحية",
+                                    _ => pendingContext
+                                };
+                            }
+                            <span class="status-badge @statusClass">@statusText</span>
+                            @if (ad.IsPromoted)
+                            {
+                                <span style="background:var(--accent);color:white;padding:2px 10px;border-radius:50px;font-size:0.72rem;font-weight:700;">
+                                    <i class="fas fa-bolt"></i> مميز حتى @ad.PromotedUntil?.ToString("yyyy/MM/dd")
+                                </span>
+                            }
+                        </div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+                            <span><i class="fas fa-eye"></i> @ad.ViewsCount</span> &nbsp;
+                            <span><i class="fas fa-heart"></i> @(ad.Likes?.Count ?? 0)</span> &nbsp;
+                            <span><i class="fas fa-clock"></i> @ad.CreatedAt.ToString("yyyy/MM/dd")</span>
+                        </div>
+                        @if (ad.Status == SyrianAds.Models.AdStatus.Rejected && !string.IsNullOrEmpty(ad.RejectionReason))
+                        {
+                            <div style="background:rgba(244,63,94,0.08);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.8rem;color:var(--danger);">
+                                <i class="fas fa-info-circle"></i> سبب الرفض: @ad.RejectionReason
+                            </div>
+                        }
+                        <div class="my-ads-actions">
+                            @if (ad.Status == SyrianAds.Models.AdStatus.Approved)
+                            {
+                                <a href="/Ads/Details/@ad.Id" class="btn-sm btn-outline"><i class="fas fa-eye"></i> عرض</a>
+                                @if (!ad.IsPromoted)
+                                {
+                                    <a href="/Ads/Promote/@ad.Id" class="btn-sm btn-accent"><i class="fas fa-rocket"></i> ترويج</a>
+                                }
+                            }
+                            @if (ad.Status == SyrianAds.Models.AdStatus.Expired)
+                            {
+                                <form method="post" action="/Ads/Republish/@ad.Id" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-sm btn-accent">
+                                        <i class="fas fa-redo"></i> إعادة النشر
+                                    </button>
+                                </form>
+                            }
+                            <a href="/Ads/Edit/@ad.Id" class="btn-sm btn-success">
+                                <i class="fas fa-edit"></i> تعديل
+                            </a>
+                            @if (ad.Status == SyrianAds.Models.AdStatus.Pending)
+                            {
+                                <form method="post" action="/Ads/Delete/@ad.Id" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-sm btn-danger confirm-delete">
+                                        <i class="fas fa-trash"></i> حذف
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+
+                    @if (ad.Price.HasValue)
+                    {
+                        <div style="text-align:left;flex-shrink:0;">
+                            <strong style="font-size:1rem;color:var(--primary);">@ad.Price.Value.ToString("N0")</strong>
+                            <small style="display:block;color:var(--text-muted);font-size:0.75rem;">@ad.PriceCurrency</small>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

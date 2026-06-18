@@ -1,0 +1,95 @@
+@model SyrianAds.Models.Complaint
+@{
+    ViewData["Title"] = "تفاصيل الشكوى";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string statusColor = Model.Status switch
+    {
+        SyrianAds.Models.ComplaintStatus.Open     => "var(--warning)",
+        SyrianAds.Models.ComplaintStatus.InReview => "var(--info)",
+        SyrianAds.Models.ComplaintStatus.Resolved => "var(--success)",
+        SyrianAds.Models.ComplaintStatus.Closed   => "var(--text-muted)",
+        _ => "var(--text-muted)"
+    };
+    string statusLabel = Model.Status switch
+    {
+        SyrianAds.Models.ComplaintStatus.Open     => "مفتوحة",
+        SyrianAds.Models.ComplaintStatus.InReview => "قيد المراجعة",
+        SyrianAds.Models.ComplaintStatus.Resolved => "محلولة ✓",
+        SyrianAds.Models.ComplaintStatus.Closed   => "مغلقة",
+        _ => ""
+    };
+}
+
+<div class="container" style="max-width:720px;">
+    <div style="margin-bottom:16px;">
+        <a href="/Complaints/MyComplaints" style="font-size:0.88rem;color:var(--text-muted);">
+            <i class="fas fa-arrow-right"></i> العودة لقائمة شكاواي
+        </a>
+    </div>
+
+    <div class="form-card" style="padding:28px;">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+            <h1 style="font-size:1.15rem;font-weight:900;color:var(--white);margin:0;">@Model.Title</h1>
+            <span style="background:rgba(255,255,255,0.06);color:@statusColor;border:1px solid @statusColor;padding:4px 14px;border-radius:50px;font-size:0.8rem;font-weight:700;">
+                @statusLabel
+            </span>
+        </div>
+
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:0.8rem;color:var(--text-muted);margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+            <span><i class="fas fa-calendar"></i> @Model.CreatedAt.ToString("yyyy/MM/dd — HH:mm")</span>
+            <span><i class="fas fa-tag"></i>
+                @(Model.Type switch {
+                    SyrianAds.Models.ComplaintType.AdViolation => "إعلان مخالف",
+                    SyrianAds.Models.ComplaintType.UserBehavior => "سلوك مسيء",
+                    SyrianAds.Models.ComplaintType.TechnicalIssue => "مشكلة تقنية",
+                    SyrianAds.Models.ComplaintType.PaymentIssue => "مشكلة دفع",
+                    _ => "أخرى"
+                })
+            </span>
+            @if (Model.Ad != null)
+            {
+                <a href="/Ads/Details/@Model.AdId" style="color:var(--neon);">
+                    <i class="fas fa-link"></i> @Model.Ad.Title
+                </a>
+            }
+        </div>
+
+        <!-- رسالة المستخدم -->
+        <div style="margin-bottom:24px;">
+            <h3 style="font-size:0.9rem;font-weight:700;color:var(--text-light);margin-bottom:10px;">
+                <i class="fas fa-comment"></i> نص الشكوى
+            </h3>
+            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;line-height:1.8;color:var(--text);">
+                @Model.Message
+            </div>
+        </div>
+
+        <!-- رد الإدارة -->
+        @if (Model.AdminReply != null)
+        {
+            <div style="background:rgba(6,214,160,0.06);border:1px solid rgba(6,214,160,0.25);border-radius:var(--radius);padding:20px;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                    <div style="width:34px;height:34px;background:rgba(6,214,160,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:0.88rem;font-weight:700;color:var(--accent);">رد الإدارة</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">@Model.RepliedAt?.ToString("yyyy/MM/dd — HH:mm")</div>
+                    </div>
+                </div>
+                <p style="margin:0;line-height:1.8;color:var(--text);">@Model.AdminReply</p>
+            </div>
+        }
+        else
+        {
+            <div style="text-align:center;padding:24px;background:rgba(255,255,255,0.02);border-radius:var(--radius);border:1px dashed var(--border);">
+                <i class="fas fa-clock" style="font-size:1.8rem;color:var(--text-muted);margin-bottom:8px;display:block;"></i>
+                <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">
+                    في انتظار رد الإدارة... سيصلك إشعار فور الرد.
+                </p>
+            </div>
+        }
+    </div>
+</div>

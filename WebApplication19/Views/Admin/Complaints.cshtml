@@ -1,0 +1,175 @@
+@model IEnumerable<SyrianAds.Models.Complaint>
+@{
+    ViewData["Title"] = "إدارة الشكاوى";
+    int totalCount  = ViewBag.TotalCount;
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages  = ViewBag.TotalPages;
+    int openCount   = ViewBag.OpenCount;
+    string? currentStatus = ViewBag.CurrentStatus;
+
+    string TypeLabel(SyrianAds.Models.ComplaintType t) => t switch
+    {
+        SyrianAds.Models.ComplaintType.AdViolation    => "إعلان مخالف",
+        SyrianAds.Models.ComplaintType.UserBehavior   => "سلوك مسيء",
+        SyrianAds.Models.ComplaintType.TechnicalIssue => "مشكلة تقنية",
+        SyrianAds.Models.ComplaintType.PaymentIssue   => "مشكلة دفع",
+        _                                              => "أخرى"
+    };
+}
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+
+    <div class="admin-main">
+        <!-- Header -->
+        <div class="admin-header">
+            <div>
+                <h1 class="admin-title"><i class="fas fa-flag" style="color:var(--danger);"></i> إدارة الشكاوى</h1>
+                <p class="admin-subtitle">@totalCount شكوى إجمالاً — @openCount مفتوحة بانتظار الرد</p>
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="flash-message flash-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Info"] != null)
+        {
+            <div class="flash-message flash-info">@TempData["Info"]</div>
+        }
+
+        <!-- فلترة بالحالة -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+            @{
+                var statuses = new[] {
+                    (null as string, "الكل", "var(--text-muted)"),
+                    ("Open",     "مفتوحة",        "var(--warning)"),
+                    ("InReview", "قيد المراجعة",  "#38bdf8"),
+                    ("Resolved", "محلولة",         "var(--success)"),
+                    ("Closed",   "مغلقة",          "var(--text-muted)")
+                };
+                foreach (var (val, label, color) in statuses)
+                {
+                    bool active = currentStatus == val;
+                    <a href="/Admin/Complaints@(val != null ? "?status=" + val : "")"
+                       style="padding:6px 16px;border-radius:50px;font-size:0.82rem;font-weight:700;text-decoration:none;
+                              background:@(active ? color : "rgba(255,255,255,0.05)");
+                              color:@(active ? "var(--bg-dark)" : color);
+                              border:1px solid @color;">
+                        @label
+                    </a>
+                }
+            }
+        </div>
+
+        <!-- الجدول -->
+        <div class="admin-card" style="overflow-x:auto;">
+            @if (Model.Any())
+            {
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المستخدم</th>
+                            <th>العنوان</th>
+                            <th>النوع</th>
+                            <th>الحالة</th>
+                            <th>التاريخ</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td style="color:var(--text-muted);font-size:0.8rem;">#@c.Id</td>
+                                <td>
+                                    <div style="font-size:0.88rem;font-weight:600;color:var(--white);">@c.User?.FullName</div>
+                                    <div style="font-size:0.75rem;color:var(--text-muted);">@c.User?.Email</div>
+                                </td>
+                                <td>
+                                    <div style="font-size:0.9rem;font-weight:600;color:var(--text-light);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        @c.Title
+                                    </div>
+                                    @if (c.Ad != null)
+                                    {
+                                        <div style="font-size:0.75rem;color:var(--neon);">
+                                            <i class="fas fa-link"></i> @c.Ad.Title
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <span style="background:rgba(255,255,255,0.05);color:var(--text-muted);padding:2px 10px;border-radius:50px;font-size:0.75rem;">
+                                        @TypeLabel(c.Type)
+                                    </span>
+                                </td>
+                                <td>
+                                    @{
+                                        var (sColor, sLabel) = c.Status switch
+                                        {
+                                            SyrianAds.Models.ComplaintStatus.Open     => ("var(--warning)", "مفتوحة"),
+                                            SyrianAds.Models.ComplaintStatus.InReview => ("#38bdf8", "قيد المراجعة"),
+                                            SyrianAds.Models.ComplaintStatus.Resolved => ("var(--success)", "محلولة"),
+                                            SyrianAds.Models.ComplaintStatus.Closed   => ("var(--text-muted)", "مغلقة"),
+                                            _ => ("var(--text-muted)", "")
+                                        };
+                                    }
+                                    <span style="color:@sColor;font-size:0.82rem;font-weight:700;">● @sLabel</span>
+                                    @if (c.AdminReply != null)
+                                    {
+                                        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">تم الرد ✓</div>
+                                    }
+                                </td>
+                                <td style="font-size:0.8rem;color:var(--text-muted);">
+                                    @c.CreatedAt.ToString("yyyy/MM/dd")
+                                </td>
+                                <td>
+                                    <div style="display:flex;gap:6px;align-items:center;">
+                                        <a href="/Admin/ComplaintDetails/@c.Id" class="btn-sm btn-outline" style="font-size:0.78rem;padding:5px 12px;">
+                                            <i class="fas fa-eye"></i> عرض
+                                        </a>
+                                        @if (c.Status != SyrianAds.Models.ComplaintStatus.Closed)
+                                        {
+                                            <form method="post" action="/Admin/CloseComplaint/@c.Id" style="margin:0;">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-sm" style="background:rgba(244,63,94,0.1);color:var(--danger);border:1px solid rgba(244,63,94,0.3);font-size:0.75rem;padding:5px 10px;">
+                                                    <i class="fas fa-times"></i> إغلاق
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                @if (totalPages > 1)
+                {
+                    <div style="display:flex;justify-content:center;gap:6px;padding:20px;flex-wrap:wrap;">
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            bool active = i == currentPage;
+                            <a href="/Admin/Complaints?page=@i@(currentStatus != null ? "&status=" + currentStatus : "")"
+                               style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:0.85rem;text-decoration:none;
+                                      background:@(active ? "var(--primary)" : "rgba(255,255,255,0.05)");
+                                      color:@(active ? "var(--white)" : "var(--text-muted)");
+                                      font-weight:@(active ? "700" : "400");">
+                                @i
+                            </a>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-check-circle" style="color:var(--success);"></i>
+                    <h3>لا توجد شكاوى</h3>
+                    <p>لا توجد شكاوى في هذه الفئة</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

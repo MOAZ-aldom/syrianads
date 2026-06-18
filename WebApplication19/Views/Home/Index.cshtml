@@ -1,0 +1,218 @@
+@{
+    ViewData["Title"] = "الرئيسية";
+    ViewData["MetaDescription"] = "أفضل منصة إعلانات مبوبة في سوريا — بيع واشترِ بأمان وسهولة. آلاف الإعلانات في المركبات، العقارات، الإلكترونيات، الخدمات وأكثر.";
+    ViewData["MetaKeywords"] = "إعلانات سوريا, بيع وشراء, سيارات سوريا, عقارات سوريا, إلكترونيات, خدمات, دمشق, حلب";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var categories = (IEnumerable<SyrianAds.Models.Category>)ViewBag.MainCategories;
+    var promotedAds = (IEnumerable<SyrianAds.Models.Ad>)ViewBag.PromotedAds;
+    var recentAds = (IEnumerable<SyrianAds.Models.Ad>)ViewBag.RecentAds;
+}
+
+<!-- HERO -->
+<div class="hero">
+    <div class="container-xl">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>افضل منصة إعلانات في <span>سوريا</span></h1>
+                <p>بيع واشترِ بسهولة وأمان — آلاف الإعلانات في كل المحافظات</p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="hero-cta">
+                        <a href="/Ads/Create" class="hero-btn-primary">
+                            <i class="fas fa-plus-circle"></i> أضف إعلانك الآن
+                        </a>
+                        <a href="/Home/Search" class="hero-btn-secondary">
+                            <i class="fas fa-search"></i> تصفح الإعلانات
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="hero-cta">
+                        <a href="/Account/Register" class="hero-btn-primary">
+                            <i class="fas fa-user-plus"></i> إنشاء حساب مجاني
+                        </a>
+                        <a href="/Account/Login" class="hero-btn-secondary">
+                            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                        </a>
+                    </div>
+                }
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>@ViewBag.TotalAds</strong>
+                        <span>إعلان نشط</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>@ViewBag.TotalUsers</strong>
+                        <span>مستخدم مسجل</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>14</strong>
+                        <span>محافظة سورية</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-illustration">
+                <svg viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg" class="hero-svg">
+                    <!-- Background glow circles -->
+                    <circle cx="210" cy="180" r="160" fill="rgba(124,58,237,0.06)" />
+                    <circle cx="210" cy="180" r="110" fill="rgba(0,212,255,0.05)" />
+
+                    <!-- Main phone frame -->
+                    <rect x="130" y="40" width="160" height="280" rx="24" fill="rgba(30,37,80,0.9)" stroke="rgba(124,58,237,0.6)" stroke-width="1.5" />
+                    <!-- Phone screen -->
+                    <rect x="140" y="60" width="140" height="240" rx="12" fill="rgba(19,25,64,0.95)" />
+                    <!-- Phone notch -->
+                    <rect x="185" y="48" width="50" height="8" rx="4" fill="rgba(124,58,237,0.4)" />
+
+                    <!-- App header bar -->
+                    <rect x="140" y="60" width="140" height="32" rx="12" fill="rgba(124,58,237,0.3)" />
+                    <circle cx="160" cy="76" r="8" fill="rgba(124,58,237,0.6)" />
+                    <rect x="175" y="71" width="55" height="4" rx="2" fill="rgba(255,255,255,0.5)" />
+                    <rect x="175" y="79" width="35" height="3" rx="1.5" fill="rgba(255,255,255,0.25)" />
+
+                    <!-- Ad card 1 -->
+                    <rect x="148" y="100" width="124" height="64" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(124,58,237,0.3)" stroke-width="1" />
+                    <rect x="155" y="108" width="40" height="48" rx="5" fill="rgba(124,58,237,0.25)" />
+                    <rect x="202" y="110" width="60" height="5" rx="2.5" fill="rgba(255,255,255,0.5)" />
+                    <rect x="202" y="120" width="45" height="4" rx="2" fill="rgba(255,255,255,0.25)" />
+                    <rect x="202" y="130" width="50" height="4" rx="2" fill="rgba(6,214,160,0.7)" />
+                    <rect x="202" y="142" width="35" height="3" rx="1.5" fill="rgba(255,255,255,0.15)" />
+
+                    <!-- Ad card 2 -->
+                    <rect x="148" y="172" width="124" height="64" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(0,212,255,0.25)" stroke-width="1" />
+                    <rect x="155" y="180" width="40" height="48" rx="5" fill="rgba(0,212,255,0.15)" />
+                    <rect x="202" y="182" width="55" height="5" rx="2.5" fill="rgba(255,255,255,0.5)" />
+                    <rect x="202" y="192" width="42" height="4" rx="2" fill="rgba(255,255,255,0.25)" />
+                    <rect x="202" y="202" width="48" height="4" rx="2" fill="rgba(6,214,160,0.7)" />
+                    <rect x="202" y="214" width="30" height="3" rx="1.5" fill="rgba(255,255,255,0.15)" />
+
+                    <!-- Ad card 3 -->
+                    <rect x="148" y="244" width="124" height="46" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                    <rect x="155" y="252" width="40" height="30" rx="5" fill="rgba(251,191,36,0.15)" />
+                    <rect x="202" y="254" width="50" height="5" rx="2.5" fill="rgba(255,255,255,0.35)" />
+                    <rect x="202" y="264" width="38" height="4" rx="2" fill="rgba(6,214,160,0.5)" />
+                    <rect x="202" y="274" width="28" height="3" rx="1.5" fill="rgba(255,255,255,0.1)" />
+
+                    <!-- Floating card left -->
+                    <rect x="38" y="110" width="88" height="52" rx="10" fill="rgba(19,25,64,0.95)" stroke="rgba(124,58,237,0.5)" stroke-width="1" />
+                    <circle cx="58" cy="130" r="10" fill="rgba(124,58,237,0.4)" />
+                    <text x="54" y="134" font-size="11" fill="rgba(255,255,255,0.9)" font-family="sans-serif">📦</text>
+                    <rect x="74" y="122" width="42" height="4" rx="2" fill="rgba(255,255,255,0.5)" />
+                    <rect x="74" y="131" width="30" height="3" rx="1.5" fill="rgba(6,214,160,0.8)" />
+                    <rect x="74" y="139" width="36" height="3" rx="1.5" fill="rgba(255,255,255,0.2)" />
+
+                    <!-- Floating card right -->
+                    <rect x="294" y="150" width="88" height="52" rx="10" fill="rgba(19,25,64,0.95)" stroke="rgba(0,212,255,0.5)" stroke-width="1" />
+                    <circle cx="314" cy="170" r="10" fill="rgba(0,212,255,0.25)" />
+                    <text x="310" y="174" font-size="11" fill="rgba(255,255,255,0.9)" font-family="sans-serif">🏠</text>
+                    <rect x="330" y="162" width="40" height="4" rx="2" fill="rgba(255,255,255,0.5)" />
+                    <rect x="330" y="171" width="28" height="3" rx="1.5" fill="rgba(6,214,160,0.8)" />
+                    <rect x="330" y="179" width="34" height="3" rx="1.5" fill="rgba(255,255,255,0.2)" />
+
+                    <!-- Notification badge top right -->
+                    <rect x="294" y="72" width="92" height="40" rx="10" fill="rgba(6,214,160,0.15)" stroke="rgba(6,214,160,0.4)" stroke-width="1" />
+                    <circle cx="310" cy="92" r="7" fill="rgba(6,214,160,0.4)" />
+                    <text x="305" y="96" font-size="10" fill="white" font-family="sans-serif">✓</text>
+                    <rect x="323" y="85" width="52" height="4" rx="2" fill="rgba(255,255,255,0.6)" />
+                    <rect x="323" y="93" width="38" height="3" rx="1.5" fill="rgba(6,214,160,0.9)" />
+
+                    <!-- Stats badge bottom left -->
+                    <rect x="28" y="210" width="88" height="44" rx="10" fill="rgba(251,191,36,0.1)" stroke="rgba(251,191,36,0.35)" stroke-width="1" />
+                    <text x="44" y="236" font-size="18" fill="rgba(251,191,36,0.9)" font-family="sans-serif" font-weight="bold">14</text>
+                    <rect x="68" y="222" width="36" height="4" rx="2" fill="rgba(255,255,255,0.4)" />
+                    <rect x="68" y="230" width="28" height="3" rx="1.5" fill="rgba(255,255,255,0.2)" />
+                    <rect x="68" y="237" width="32" height="3" rx="1.5" fill="rgba(251,191,36,0.6)" />
+
+                    <!-- Decorative dots -->
+                    <circle cx="60" cy="310" r="4" fill="rgba(124,58,237,0.4)" />
+                    <circle cx="78" cy="310" r="4" fill="rgba(0,212,255,0.3)" />
+                    <circle cx="96" cy="310" r="4" fill="rgba(6,214,160,0.3)" />
+                    <circle cx="340" cy="80" r="3" fill="rgba(124,58,237,0.5)" />
+                    <circle cx="355" cy="95" r="2" fill="rgba(0,212,255,0.4)" />
+                    <circle cx="345" cy="108" r="2.5" fill="rgba(6,214,160,0.35)" />
+
+                    <!-- Connection lines -->
+                    <line x1="126" y1="136" x2="148" y2="136" stroke="rgba(124,58,237,0.4)" stroke-width="1" stroke-dasharray="3,3" />
+                    <line x1="280" y1="176" x2="294" y2="176" stroke="rgba(0,212,255,0.4)" stroke-width="1" stroke-dasharray="3,3" />
+                    <line x1="280" y1="96" x2="294" y2="96" stroke="rgba(6,214,160,0.4)" stroke-width="1" stroke-dasharray="3,3" />
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+
+    <!-- CATEGORIES -->
+    <div class="section-title">
+        <h2>تصفح التصنيفات</h2>
+    </div>
+
+    <div class="categories-grid">
+        @foreach (var cat in categories)
+        {
+            <a href="/Home/Category/@cat.Id" class="category-card">
+                <div class="cat-icon">
+                    <i class="@cat.IconClass"></i>
+                </div>
+                <h3>@cat.NameAr</h3>
+                <span>@cat.SubCategories.Count تصنيف فرعي</span>
+            </a>
+        }
+    </div>
+
+    <!-- PROMOTED ADS -->
+    @if (promotedAds.Any())
+    {
+        <div class="section-title">
+            <h2><i class="fas fa-star" style="color:var(--accent);margin-left:6px;"></i> إعلانات مميزة</h2>
+            <a href="/Home/Search?SortBy=popular">عرض الكل</a>
+        </div>
+        <div class="ads-grid" style="margin-bottom:40px;">
+            @foreach (var ad in promotedAds)
+            {
+                @await Html.PartialAsync("_AdCard", ad)
+            }
+        </div>
+    }
+
+    <!-- RECENT ADS -->
+    <div class="section-title">
+        <h2>أحدث الإعلانات</h2>
+        <a href="/Home/Search">عرض الكل</a>
+    </div>
+    @if (recentAds.Any())
+    {
+        <div class="ads-grid">
+            @foreach (var ad in recentAds)
+            {
+                @await Html.PartialAsync("_AdCard", ad)
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>لا توجد إعلانات حتى الآن</h3>
+            <p>كن أول من ينشر إعلاناً!</p>
+        </div>
+    }
+
+    <!-- CITIES SECTION -->
+    <div class="cities-section">
+        <div class="section-title">
+            <h2>تصفح حسب المدينة</h2>
+        </div>
+        <div class="cities-grid">
+            @foreach (var city in new[] { "دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "دير الزور", "الرقة", "القامشلي", "درعا", "السويداء", "إدلب" })
+            {
+                <a href="/Home/Search?City=@city" class="city-card">
+                    <i class="fas fa-map-marker-alt"></i> @city
+                </a>
+            }
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,93 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\PC\\source\\repos\\WebApplication19\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{81B2685E-9C56-4183-B23B-17C20F651D93}|WebApplication19\\WebApplication19.csproj|c:\\users\\pc\\source\\repos\\webapplication19\\webapplication19\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{81B2685E-9C56-4183-B23B-17C20F651D93}|WebApplication19\\WebApplication19.csproj|solutionrelative:webapplication19\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{81B2685E-9C56-4183-B23B-17C20F651D93}|WebApplication19\\WebApplication19.csproj|c:\\users\\pc\\source\\repos\\webapplication19\\webapplication19\\controllers\\admincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{81B2685E-9C56-4183-B23B-17C20F651D93}|WebApplication19\\WebApplication19.csproj|solutionrelative:webapplication19\\controllers\\admincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{81B2685E-9C56-4183-B23B-17C20F651D93}|WebApplication19\\WebApplication19.csproj|c:\\users\\pc\\source\\repos\\webapplication19\\webapplication19\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{81B2685E-9C56-4183-B23B-17C20F651D93}|WebApplication19\\WebApplication19.csproj|solutionrelative:webapplication19\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{81B2685E-9C56-4183-B23B-17C20F651D93}|WebApplication19\\WebApplication19.csproj|c:\\users\\pc\\source\\repos\\webapplication19\\webapplication19\\migrations\\20260617112556_addbankcardsandadenhancements.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{81B2685E-9C56-4183-B23B-17C20F651D93}|WebApplication19\\WebApplication19.csproj|solutionrelative:webapplication19\\migrations\\20260617112556_addbankcardsandadenhancements.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\PC\\source\\repos\\WebApplication19\\WebApplication19\\Program.cs",
+              "RelativeDocumentMoniker": "WebApplication19\\Program.cs",
+              "ToolTip": "C:\\Users\\PC\\source\\repos\\WebApplication19\\WebApplication19\\Program.cs",
+              "RelativeToolTip": "WebApplication19\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-06-17T21:34:53.615Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AdminController.cs",
+              "DocumentMoniker": "C:\\Users\\PC\\source\\repos\\WebApplication19\\WebApplication19\\Controllers\\AdminController.cs",
+              "RelativeDocumentMoniker": "WebApplication19\\Controllers\\AdminController.cs",
+              "ToolTip": "C:\\Users\\PC\\source\\repos\\WebApplication19\\WebApplication19\\Controllers\\AdminController.cs",
+              "RelativeToolTip": "WebApplication19\\Controllers\\AdminController.cs",
+              "ViewState": "AgIAAMkBAAAAAAAAAAAAANUBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-06-17T12:27:32.708Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AccountController.cs",
+              "DocumentMoniker": "C:\\Users\\PC\\source\\repos\\WebApplication19\\WebApplication19\\Controllers\\AccountController.cs",
+              "RelativeDocumentMoniker": "WebApplication19\\Controllers\\AccountController.cs",
+              "ToolTip": "C:\\Users\\PC\\source\\repos\\WebApplication19\\WebApplication19\\Controllers\\AccountController.cs",
+              "RelativeToolTip": "WebApplication19\\Controllers\\AccountController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-06-17T12:27:30.877Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "20260617112556_AddBankCardsAndAdEnhancements.cs",
+              "DocumentMoniker": "C:\\Users\\PC\\source\\repos\\WebApplication19\\WebApplication19\\Migrations\\20260617112556_AddBankCardsAndAdEnhancements.cs",
+              "RelativeDocumentMoniker": "WebApplication19\\Migrations\\20260617112556_AddBankCardsAndAdEnhancements.cs",
+              "ToolTip": "C:\\Users\\PC\\source\\repos\\WebApplication19\\WebApplication19\\Migrations\\20260617112556_AddBankCardsAndAdEnhancements.cs",
+              "RelativeToolTip": "WebApplication19\\Migrations\\20260617112556_AddBankCardsAndAdEnhancements.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAAAAcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-06-17T11:25:57.276Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

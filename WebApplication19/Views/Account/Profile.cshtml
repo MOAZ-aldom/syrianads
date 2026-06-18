@@ -1,0 +1,115 @@
+@model SyrianAds.ViewModels.UserProfileViewModel
+@{
+    ViewData["Title"] = "الملف الشخصي";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isOwner = User.Identity?.IsAuthenticated == true &&
+                  User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.User.Id;
+}
+
+<!-- Profile Header -->
+<div class="profile-header">
+    <div class="container-xl">
+        <div class="profile-header-inner">
+            <div class="profile-avatar-large">
+                @if (!string.IsNullOrEmpty(Model.User.ProfileImageUrl))
+                {
+                    <img src="@Model.User.ProfileImageUrl" alt="@Model.User.FullName">
+                }
+                else
+                {
+                    <i class="fas fa-user"></i>
+                }
+            </div>
+            <div>
+                <div class="profile-name">@Model.User.FullName</div>
+                <div style="opacity:0.7;font-size:0.9rem;">
+                    <i class="fas fa-map-marker-alt"></i> @(Model.User.City ?? "غير محدد") &nbsp;|&nbsp;
+                    <i class="fas fa-calendar"></i> عضو منذ @Model.User.CreatedAt.Year
+                </div>
+                <div class="profile-stats-row">
+                    <div class="profile-stat"><strong>@Model.UserAds.Count</strong><span>إعلان</span></div>
+                    <div class="profile-stat"><strong>@Model.TotalLikes</strong><span>إعجاب</span></div>
+                    <div class="profile-stat"><strong>@Model.TotalViews</strong><span>مشاهدة</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl">
+    @if (isOwner)
+    {
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <div class="sidebar-nav">
+                <a href="/Account/Profile" class="active"><i class="fas fa-user"></i> ملفي الشخصي</a>
+                <a href="/Ads/MyAds"><i class="fas fa-list"></i> إعلاناتي</a>
+                <a href="/Ads/Create"><i class="fas fa-plus-circle"></i> نشر إعلان</a>
+                <a href="/Account/Notifications"><i class="fas fa-bell"></i> الإشعارات</a>
+                <a href="/Account/ChangePassword">
+                    <i class="fas fa-key"></i> تغيير كلمة المرور
+                </a>
+            </div>
+
+            <!-- Edit Profile -->
+            <div>
+                <div class="form-card" style="margin-bottom:24px;">
+                    <h3 class="form-title" style="font-size:1.1rem;margin-bottom:20px;">تعديل الملف الشخصي</h3>
+                    <form asp-controller="Account" asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                            <label class="form-label">الاسم الكامل</label>
+                            <input type="text" name="fullName" class="form-control" value="@Model.User.FullName" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">المدينة</label>
+                            <select name="city" class="form-control">
+                                @foreach (var city in new[] {"دمشق","حلب","حمص","حماة","اللاذقية","طرطوس","دير الزور","الرقة","درعا","السويداء"})
+                                {
+                                  @if (Model.User.City == city)
+{
+    <option value="@city" selected>@city</option>
+}
+else
+{
+    <option value="@city">@city</option>
+}
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">صورة الملف الشخصي</label>
+                            <input type="file" name="profileImage" class="form-control" accept="image/*">
+                        </div>
+                        <button type="submit" class="btn-primary-full">
+                            <i class="fas fa-save"></i> حفظ التغييرات
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Public Profile -->
+        <div class="section-title" style="margin-bottom:20px;">
+            <h2>إعلانات @Model.User.FullName</h2>
+        </div>
+        @if (Model.UserAds.Any())
+        {
+            <div class="ads-grid">
+                @foreach (var ad in Model.UserAds)
+                {
+                    @await Html.PartialAsync("_AdCard", ad)
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>لا توجد إعلانات</h3>
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,100 @@
+@{
+    ViewData["Title"] = ViewBag.Category?.NameAr ?? "التصنيف";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var category = (SyrianAds.Models.Category)ViewBag.Category;
+    var ads = (IEnumerable<SyrianAds.Models.Ad>)ViewBag.Ads;
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int totalCount = ViewBag.TotalCount ?? 0;
+}
+
+<div class="container-xl">
+    <!-- Breadcrumb -->
+    <nav style="padding:12px 0;font-size:0.85rem;color:var(--text-muted);margin-bottom:20px;">
+        <a href="/">الرئيسية</a> &rsaquo;
+        @if (category.ParentCategory != null)
+        {
+            <a href="/Home/Category/@category.ParentCategoryId">@category.ParentCategory.NameAr</a> <span>&rsaquo;</span>
+        }
+        <span>@category.NameAr</span>
+    </nav>
+
+    <!-- Category Header -->
+    <div style="background:linear-gradient(135deg,var(--dark),var(--dark-2));color:white;border-radius:var(--radius-lg);padding:30px;margin-bottom:30px;display:flex;align-items:center;gap:20px;">
+        <div style="width:70px;height:70px;background:var(--primary);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">
+            <i class="@(category.IconClass ?? "fas fa-tag")"></i>
+        </div>
+        <div>
+            <h1 style="font-size:1.5rem;font-weight:900;margin-bottom:4px;">@category.NameAr</h1>
+            <p style="opacity:0.7;font-size:0.9rem;">@totalCount إعلان متاح</p>
+        </div>
+    </div>
+
+    <!-- Sub Categories -->
+    @if (category.SubCategories?.Any() == true)
+    {
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;">
+            <a href="/Home/Category/@category.Id"
+               style="padding:8px 16px;border-radius:50px;border:1.5px solid var(--primary);background:var(--primary-light);color:var(--primary);font-size:0.85rem;font-weight:600;">
+                الكل
+            </a>
+            @foreach (var sub in category.SubCategories)
+            {
+                <a href="/Home/Category/@sub.Id"
+                   style="padding:8px 16px;border-radius:50px;border:1.5px solid var(--border);color:var(--text);font-size:0.85rem;font-weight:600;transition:all 0.2s;">
+                    @sub.NameAr
+                </a>
+            }
+        </div>
+    }
+
+    @if (ads.Any())
+    {
+        <div class="ads-grid">
+            @foreach (var ad in ads)
+            {
+                @await Html.PartialAsync("_AdCard", ad)
+            }
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <div class="pagination" style="margin-top:40px;">
+                @if (currentPage > 1)
+                {
+                    <a href="/Home/Category/@category.Id?page=@(currentPage - 1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                }
+                @for (int p = Math.Max(1, currentPage - 2); p <= Math.Min(totalPages, currentPage + 2); p++)
+                {
+                    if (p == currentPage)
+                    {
+                        <span class="current">@p</span>
+                    }
+                    else
+                    {
+                        <a href="/Home/Category/@category.Id?page=@p">@p</a>
+                    }
+                }
+                @if (currentPage < totalPages)
+                {
+                    <a href="/Home/Category/@category.Id?page=@(currentPage + 1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>لا توجد إعلانات في هذا التصنيف</h3>
+            <p>كن أول من ينشر إعلاناً هنا!</p>
+            <a href="/Ads/Create" class="btn-post-ad" style="display:inline-flex;margin-top:16px;">
+                <i class="fas fa-plus"></i> نشر إعلان
+            </a>
+        </div>
+    }
+</div>

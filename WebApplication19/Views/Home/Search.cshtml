@@ -1,0 +1,170 @@
+@model SyrianAds.ViewModels.AdSearchViewModel
+@{
+    ViewData["Title"] = "نتائج البحث";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-xl">
+    <div class="search-layout">
+        <!-- Filter Sidebar -->
+        <div class="filter-sidebar">
+            <div class="filter-title"><i class="fas fa-sliders-h"></i> تصفية النتائج</div>
+            <form method="get" action="/Home/Search">
+                <div class="filter-group">
+                    <label>الكلمة المفتاحية</label>
+                    <input type="text" name="Query" class="form-control" value="@Model.Query" placeholder="ابحث...">
+                </div>
+                <div class="filter-group">
+                    <label>التصنيف</label>
+                    <select name="CategoryId" class="form-control">
+                        <option value="">كل التصنيفات</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            if (Model.CategoryId == cat.Id)
+                            {
+                                <option value="@cat.Id" selected>@cat.NameAr</option>
+                            }
+                            else
+                            {
+                                <option value="@cat.Id">@cat.NameAr</option>
+                            }
+                            @foreach (var sub in cat.SubCategories)
+                            {
+                                if (Model.CategoryId == sub.Id)
+                                {
+                                    <option value="@sub.Id" selected>&nbsp;&nbsp; @sub.NameAr</option>
+                                }
+                                else
+                                {
+                                    <option value="@sub.Id">&nbsp;&nbsp; @sub.NameAr</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>المدينة</label>
+                    <select name="City" class="form-control">
+                        <option value="">كل المدن</option>
+                        @foreach (var city in new[] { "دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "دير الزور", "الرقة", "درعا", "السويداء" })
+                        {
+                            if (Model.City == city)
+                            {
+                                <option value="@city" selected>@city</option>
+                            }
+                            else
+                            {
+                                <option value="@city">@city</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>نطاق السعر</label>
+                    <input type="number" name="MinPrice" class="form-control" placeholder="من" value="@Model.MinPrice" style="margin-bottom:8px;">
+                    <input type="number" name="MaxPrice" class="form-control" placeholder="إلى" value="@Model.MaxPrice">
+                </div>
+                <button type="submit" class="btn-filter-apply">
+                    <i class="fas fa-search"></i> تطبيق الفلتر
+                </button>
+                @if (!string.IsNullOrEmpty(Model.Query) || Model.CategoryId.HasValue || !string.IsNullOrEmpty(Model.City))
+                {
+                    <a href="/Home/Search" style="display:block;text-align:center;margin-top:10px;font-size:0.85rem;color:var(--text-muted);">
+                        مسح الفلاتر
+                    </a>
+                }
+            </form>
+        </div>
+
+        <!-- Results -->
+        <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+                <h2 style="font-size:1.1rem;font-weight:800;">
+                    @if (!string.IsNullOrEmpty(Model.Query))
+                    {
+                        <span>نتائج "<span style="color:var(--primary);">@Model.Query</span>"</span>
+                    }
+                    else
+                    {
+                        <span>جميع الإعلانات</span>
+                    }
+                    <span style="color:var(--text-muted);font-weight:400;font-size:0.9rem;">(@Model.TotalCount نتيجة)</span>
+                </h2>
+                <form method="get" action="/Home/Search" style="display:flex;align-items:center;gap:8px;">
+                    <input type="hidden" name="Query" value="@Model.Query">
+                    <input type="hidden" name="CategoryId" value="@Model.CategoryId">
+                    <input type="hidden" name="City" value="@Model.City">
+                    <select name="SortBy" id="sort-select" class="form-control" style="width:auto;padding:8px 12px;font-size:0.85rem;">
+                        @if (Model.SortBy == "newest")
+                        {
+                            <option value="newest" selected>الأحدث</option>
+                        }
+                        else
+                        {
+                            <option value="newest">الأحدث</option>
+                        }
+                        @if (Model.SortBy == "popular")
+                        {
+                            <option value="popular" selected>الأكثر إعجاباً</option>
+                        }
+                        else
+                        {
+                            <option value="popular">الأكثر إعجاباً</option>
+                        }
+                        @if (Model.SortBy == "price_asc")
+                        {
+                            <option value="price_asc" selected>السعر: تصاعدي</option>
+                        }
+                        else
+                        {
+                            <option value="price_asc">السعر: تصاعدي</option>
+                        }
+                        @if (Model.SortBy == "price_desc")
+                        {
+                            <option value="price_desc" selected>السعر: تنازلي</option>
+                        }
+                        else
+                        {
+                            <option value="price_desc">السعر: تنازلي</option>
+                        }
+                    </select>
+                </form>
+            </div>
+
+            @if (Model.Results.Any())
+            {
+                <div class="ads-grid">
+                    @foreach (var ad in Model.Results)
+                    {
+                        @await Html.PartialAsync("_AdCard", ad)
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="pagination">
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            if (i == Model.Page)
+                            {
+                                <span class="current">@i</span>
+                            }
+                            else
+                            {
+                                <a href="/Home/Search?Query=@Model.Query&CategoryId=@Model.CategoryId&City=@Model.City&SortBy=@Model.SortBy&Page=@i">@i</a>
+                            }
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <h3>لا توجد نتائج</h3>
+                    <p>جرب تغيير كلمات البحث أو الفلاتر</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,189 @@
+@model SyrianAds.Models.Ad
+@{
+    ViewData["Title"] = Model.Title;
+    var mainImage = Model.Images?.FirstOrDefault(i => i.IsMain) ?? Model.Images?.FirstOrDefault();
+    ViewData["MetaDescription"] = $"{Model.Title} — {Model.City} — {(Model.Price.HasValue ? Model.Price.Value.ToString("N0") + " " + Model.PriceCurrency : "السعر عند التواصل")}";
+    ViewData["MetaKeywords"] = $"{Model.Title}, {Model.Category?.NameAr}, {Model.City}, إعلانات سوريا";
+    if (mainImage != null) ViewData["OgImage"] = mainImage.ImageUrl;
+    var likeCount = Model.Likes?.Count ?? 0;
+    var likePct = Model.ViewsCount > 0 ? Math.Round((double)likeCount / Model.ViewsCount * 100, 1) : 0;
+    var userLiked = (bool)(ViewBag.UserLiked ?? false);
+    var relatedAds = (IEnumerable<SyrianAds.Models.Ad>)ViewBag.RelatedAds;
+}
+
+<div class="container-xl">
+    <!-- Breadcrumb -->
+    <nav style="padding:12px 0;font-size:0.85rem;color:var(--text-muted);margin-bottom:20px;">
+        <a href="/">الرئيسية</a> &rsaquo;
+        @if (Model.Category?.ParentCategory != null)
+        {
+            <a href="/Home/Category/@Model.Category.ParentCategory.Id">@Model.Category.ParentCategory.NameAr</a> <span>&rsaquo;</span>
+        }
+        <a href="/Home/Category/@Model.CategoryId">@Model.Category?.NameAr</a> &rsaquo;
+        <span>@Model.Title</span>
+    </nav>
+
+    <div class="ad-detail-layout">
+        <!-- LEFT: Images + Info -->
+        <div>
+            <!-- Images Gallery -->
+            <div class="ad-images-gallery">
+                <div class="main-image">
+                    @if (mainImage != null)
+                    {
+                        <img id="main-img" src="@mainImage.ImageUrl" alt="@Model.Title">
+                    }
+                    else
+                    {
+                        <div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:4rem;">
+                            <i class="fas fa-image"></i>
+                        </div>
+                    }
+                </div>
+                @if (Model.Images?.Count > 1)
+                {
+                    <div class="thumb-list">
+                        @foreach (var img in Model.Images)
+                        {
+                            <img src="@img.ImageUrl" class="@(img.IsMain ? "active" : "")" alt="صورة">
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Ad Title & Info -->
+            <div style="background:var(--white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin-bottom:20px;">
+                @if (Model.IsPromoted)
+                {
+                    <span style="background:var(--accent);color:white;padding:3px 12px;border-radius:50px;font-size:0.75rem;font-weight:700;margin-bottom:12px;display:inline-block;">
+                        <i class="fas fa-bolt"></i> إعلان مميز
+                    </span>
+                }
+                <div class="ad-title-row">
+                    <h1>@Model.Title</h1>
+                    <div class="ad-meta-row">
+                        <span><i class="fas fa-map-marker-alt"></i> @Model.City @(Model.District != null ? "- " + Model.District : "")</span>
+                        <span><i class="fas fa-clock"></i> @Model.CreatedAt.ToString("yyyy/MM/dd")</span>
+                        <span><i class="fas fa-eye"></i> @Model.ViewsCount مشاهدة</span>
+                        <span><i class="fas fa-tag"></i> @Model.Category?.NameAr</span>
+                    </div>
+                </div>
+
+                @if (Model.Price.HasValue)
+                {
+                    <div class="ad-price-box">
+                        @Model.Price.Value.ToString("N0") <small>@Model.PriceCurrency</small>
+                    </div>
+                }
+
+                <h3 style="font-size:1rem;font-weight:800;margin-bottom:10px;color:var(--dark);">تفاصيل الإعلان</h3>
+                <p class="ad-description">@Model.Description</p>
+
+                @if (Model.Attributes?.Any() == true)
+                {
+                    <h3 style="font-size:1rem;font-weight:800;margin-bottom:12px;color:var(--dark);">المواصفات</h3>
+                    <table class="attributes-table">
+                        @foreach (var attr in Model.Attributes)
+                        {
+                            <tr>
+                                <td>@attr.KeyAr</td>
+                                <td>@attr.Value</td>
+                            </tr>
+                        }
+                    </table>
+                }
+            </div>
+        </div>
+
+        <!-- RIGHT: Seller Card -->
+        <div>
+            <div class="seller-card">
+                <!-- Seller Info -->
+                <div class="seller-info">
+                    <div class="seller-avatar">
+                        @if (!string.IsNullOrEmpty(Model.User?.ProfileImageUrl))
+                        {
+                            <img src="@Model.User.ProfileImageUrl" alt="@Model.User.FullName">
+                        }
+                        else
+                        {
+                            <i class="fas fa-user"></i>
+                        }
+                    </div>
+                    <div>
+                        <div class="seller-name">@Model.User?.FullName</div>
+                        <div class="seller-since"><i class="fas fa-calendar"></i> عضو منذ @Model.User?.CreatedAt.Year</div>
+                        <a href="/Account/Seller/@Model.UserId" style="font-size:0.8rem;color:var(--primary);font-weight:600;">
+                            عرض جميع إعلاناته
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <button id="show-phone-btn" class="btn-contact" data-phone="@Model.PhoneNumber">
+                    <i class="fas fa-phone"></i> إظهار رقم الهاتف
+                </button>
+
+                <a href="https://wa.me/963@Model.PhoneNumber.Replace("+","").Replace("0","")" target="_blank"
+                   style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#25d366;color:white;padding:12px;border-radius:var(--radius-sm);font-weight:700;margin-bottom:16px;">
+                    <i class="fab fa-whatsapp"></i> واتساب
+                </a>
+
+                <!-- Like Button -->
+                <button id="like-btn" class="btn-like-big @(userLiked ? "liked" : "")" data-ad-id="@Model.Id">
+                    <i class="@(userLiked ? "fas" : "far") fa-heart"></i>
+                    أعجبني (<span class="like-count">@likeCount</span>)
+                </button>
+
+                <!-- Like Progress -->
+                <div class="like-progress">
+                    <div class="like-progress-label">نسبة الإعجاب من المشاهدات</div>
+                    <div class="like-pct-value">@likePct%</div>
+                    <div class="like-progress-bar-track">
+                        <div class="like-progress-bar" style="width:@(Math.Min(likePct, 100))%"></div>
+                    </div>
+                    <div class="like-progress-label">@likeCount إعجاب من @Model.ViewsCount مشاهدة</div>
+                </div>
+
+                @if (User.Identity?.IsAuthenticated == true && User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.UserId)
+                {
+                    <hr style="border:1px solid var(--border);margin:16px 0;">
+                    <a href="/Ads/Promote/@Model.Id" style="display:block;text-align:center;background:var(--accent);color:white;padding:10px;border-radius:var(--radius-sm);font-weight:700;font-size:0.9rem;">
+                        <i class="fas fa-rocket"></i> ترويج الإعلان
+                    </a>
+                }
+            </div>
+
+            <!-- Ad ID + Report -->
+            <div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px;text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:10px;">
+                رقم الإعلان: #@Model.Id
+            </div>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div style="text-align:center;margin-top:10px;">
+                    <a href="/Complaints/Create?adId=@Model.Id"
+                       style="font-size:0.8rem;color:var(--text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:50px;border:1px solid var(--border);transition:all 0.2s;"
+                       onmouseover="this.style.color='var(--danger)';this.style.borderColor='var(--danger)'"
+                       onmouseout="this.style.color='var(--text-muted)';this.style.borderColor='var(--border)'">
+                        <i class="fas fa-flag"></i> الإبلاغ عن هذا الإعلان
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Related Ads -->
+    @if (relatedAds?.Any() == true)
+    {
+        <div class="section-title" style="margin-top:40px;">
+            <h2>إعلانات مشابهة</h2>
+        </div>
+        <div class="ads-grid">
+            @foreach (var ad in relatedAds)
+            {
+                @await Html.PartialAsync("_AdCard", ad)
+            }
+        </div>
+    }
+</div>

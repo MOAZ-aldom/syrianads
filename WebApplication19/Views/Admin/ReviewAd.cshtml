@@ -1,0 +1,93 @@
+@model SyrianAds.Models.Ad
+@{
+    ViewData["Title"] = "مراجعة الإعلان";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var mainImg = Model.Images?.FirstOrDefault(i => i.IsMain) ?? Model.Images?.FirstOrDefault();
+    var pendingReasonBadge = Model.PendingReason switch
+    {
+        SyrianAds.Models.AdPendingReason.Edited => "✏️ إعلان معدّل — كان منشوراً وأعاد المستخدم تعديله",
+        SyrianAds.Models.AdPendingReason.Republished => "🔄 طلب إعادة نشر — إعلان كان منتهي الصلاحية",
+        _ => "🆕 إعلان جديد — لم يُنشر من قبل"
+    };
+}
+@Html.AntiForgeryToken()
+
+<div class="container" style="max-width:900px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+        <a href="/Admin/PendingAds" style="color:var(--text-muted);"><i class="fas fa-arrow-right"></i></a>
+        <h1 style="font-size:1.3rem;font-weight:900;">مراجعة إعلان #@Model.Id</h1>
+        <span class="status-badge status-pending">@pendingReasonBadge</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;">
+        <div>
+            <!-- Images -->
+            @if (Model.Images?.Any() == true)
+            {
+                <div style="background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);margin-bottom:16px;">
+                    <h3 style="font-weight:800;margin-bottom:12px;">الصور (@Model.Images.Count)</h3>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        @foreach (var img in Model.Images)
+                        {
+                            <img src="@img.ImageUrl" style="width:120px;height:90px;object-fit:cover;border-radius:var(--radius-sm);">
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Details -->
+            <div style="background:var(--white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm);">
+                <h2 style="font-size:1.2rem;font-weight:900;margin-bottom:8px;">@Model.Title</h2>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:16px;">
+                    @Model.Category?.ParentCategory?.NameAr &rsaquo; @Model.Category?.NameAr &nbsp;|&nbsp;
+                    @(Model.City) @(Model.District != null ? "- " + Model.District : "")
+                </p>
+                @if (Model.Price.HasValue)
+                {
+                    <div style="font-size:1.4rem;font-weight:900;color:var(--primary);margin-bottom:16px;">
+                        @Model.Price.Value.ToString("N0") @Model.PriceCurrency
+                    </div>
+                }
+                <h4 style="font-weight:700;margin-bottom:8px;">الوصف:</h4>
+                <p style="line-height:1.8;color:var(--text);">@Model.Description</p>
+
+                @if (Model.Attributes?.Any() == true)
+                {
+                    <h4 style="font-weight:700;margin:16px 0 8px;">المواصفات:</h4>
+                    <table class="attributes-table">
+                        @foreach (var a in Model.Attributes)
+                        {
+                            <tr><td>@a.KeyAr</td><td>@a.Value</td></tr>
+                        }
+                    </table>
+                }
+            </div>
+        </div>
+
+        <!-- Action Card -->
+        <div>
+            <div style="background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);position:sticky;top:80px;">
+                <h3 style="font-weight:800;margin-bottom:16px;">معلومات المُعلِن</h3>
+                <p style="font-size:0.9rem;margin-bottom:6px;"><strong>الاسم:</strong> @Model.User?.FullName</p>
+                <p style="font-size:0.9rem;margin-bottom:6px;"><strong>البريد:</strong> @Model.User?.Email</p>
+                <p style="font-size:0.9rem;margin-bottom:6px;"><strong>الهاتف:</strong> @Model.PhoneNumber</p>
+                <p style="font-size:0.9rem;margin-bottom:20px;"><strong>تاريخ النشر:</strong> @Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</p>
+
+                <form method="post" action="/Admin/ApproveAd/@Model.Id" style="margin-bottom:10px;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-primary-full" style="background:var(--success);">
+                        <i class="fas fa-check-circle"></i> قبول ونشر الإعلان
+                    </button>
+                </form>
+
+                <button class="btn-primary-full reject-btn" data-id="@Model.Id" style="background:var(--primary);">
+                    <i class="fas fa-times-circle"></i> رفض الإعلان
+                </button>
+
+                <a href="/Admin/PendingAds" style="display:block;text-align:center;margin-top:12px;font-size:0.85rem;color:var(--text-muted);">
+                    ← العودة للقائمة
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
