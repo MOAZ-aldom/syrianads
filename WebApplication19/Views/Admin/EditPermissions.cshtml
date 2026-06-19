@@ -126,6 +126,24 @@
                 <input type="hidden" name="CanViewStatistics" id="h5" value="@Model.CanViewStatistics.ToString().ToLower()">
             </div>
 
+            @* 6. إدارة الشكاوى *@
+            <div class="perm-row">
+                <div class="perm-info">
+                    <div class="perm-title">
+                        <i class="fas fa-flag" style="color:var(--danger);"></i>
+                        إدارة الشكاوى
+                    </div>
+                    <div class="perm-desc">عرض الشكاوى والرد عليها وإغلاقها</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="cb6"
+                           onchange="document.getElementById('h6').value = this.checked ? 'true' : 'false'"
+                           @(Model.CanManageComplaints ? "checked" : "")>
+                    <span class="toggle-slider"></span>
+                </label>
+                <input type="hidden" name="CanManageComplaints" id="h6" value="@Model.CanManageComplaints.ToString().ToLower()">
+            </div>
+
             <button type="submit" class="btn-primary-full" style="margin-top:24px;">
                 <i class="fas fa-save"></i> حفظ الصلاحيات
             </button>

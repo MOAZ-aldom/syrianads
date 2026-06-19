@@ -16,14 +16,16 @@ namespace SyrianAds.Controllers
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ILogger<AdminController> _logger;
+        private readonly SyrianAds.Services.EmailService _emailService;
         private const string SuperAdminEmail = "admin@syrianads.com";
 
         public AdminController(ApplicationDbContext db, UserManager<ApplicationUser> userManager,
-            ILogger<AdminController> logger)
+            ILogger<AdminController> logger, SyrianAds.Services.EmailService emailService)
         {
             _db = db;
             _userManager = userManager;
             _logger = logger;
+            _emailService = emailService;
         }
 
         // ============================================================
@@ -38,11 +40,12 @@ namespace SyrianAds.Controllers
             if (user.Email == SuperAdminEmail)
                 return new AdminPermissions
                 {
-                    CanApproveAds     = true,
-                    CanDeleteAds      = true,
-                    CanManageUsers    = true,
-                    CanViewStatistics = true,
-                    CanBlockUsers     = true
+                    CanApproveAds        = true,
+                    CanDeleteAds         = true,
+                    CanManageUsers       = true,
+                    CanViewStatistics    = true,
+                    CanBlockUsers        = true,
+                    CanManageComplaints  = true
                 };
 
             // باقي المديرين: نقرأ صلاحياتهم المخزنة
@@ -60,11 +63,12 @@ namespace SyrianAds.Controllers
             return RedirectToAction("Index");
         }
 
-        // Populate open-complaints badge for every admin page
+        // Populate sidebar data for every admin page
         public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
             ViewBag.OpenComplaintsCount = await _db.Complaints
                 .CountAsync(c => c.Status == ComplaintStatus.Open);
+            ViewBag.Permissions = await GetCurrentPermissions();
             await next();
         }
 
@@ -411,11 +415,12 @@ namespace SyrianAds.Controllers
             // الـ hidden input يرسل "true" أو "false" دائماً
             var perms = new AdminPermissions
             {
-                CanApproveAds     = Request.Form["CanApproveAds"]     == "true",
-                CanDeleteAds      = Request.Form["CanDeleteAds"]      == "true",
-                CanManageUsers    = Request.Form["CanManageUsers"]    == "true",
-                CanViewStatistics = Request.Form["CanViewStatistics"] == "true",
-                CanBlockUsers     = Request.Form["CanBlockUsers"]     == "true",
+                CanApproveAds       = Request.Form["CanApproveAds"]       == "true",
+                CanDeleteAds        = Request.Form["CanDeleteAds"]        == "true",
+                CanManageUsers      = Request.Form["CanManageUsers"]      == "true",
+                CanViewStatistics   = Request.Form["CanViewStatistics"]   == "true",
+                CanBlockUsers       = Request.Form["CanBlockUsers"]       == "true",
+                CanManageComplaints = Request.Form["CanManageComplaints"] == "true",
             };
 
             user.AdminPermissionsJson = JsonSerializer.Serialize(perms);
@@ -512,6 +517,8 @@ namespace SyrianAds.Controllers
             await _userManager.RemoveFromRoleAsync(user, "Admin");
             user.AdminPermissionsJson = null;
             await _userManager.UpdateAsync(user);
+            // إلغاء جلسة المدير المسحوبة صلاحياته فوراً
+            await _userManager.UpdateSecurityStampAsync(user);
 
             _db.Notifications.Add(new Notification
             {
@@ -529,10 +536,13 @@ namespace SyrianAds.Controllers
             (await _userManager.GetUserAsync(User))?.Email == SuperAdminEmail;
 
         // ============================================================
-        // COMPLAINTS
+        // COMPLAINTS — يتطلب CanManageComplaints
         // ============================================================
         public async Task<IActionResult> Complaints(string? status, int page = 1)
         {
+            var perms = await GetCurrentPermissions();
+            if (!perms.CanManageComplaints) return AccessDenied("إدارة الشكاوى");
+
             const int pageSize = 20;
             var query = _db.Complaints
                 .Include(c => c.User)
@@ -556,6 +566,9 @@ namespace SyrianAds.Controllers
 
         public async Task<IActionResult> ComplaintDetails(int id)
         {
+            var perms = await GetCurrentPermissions();
+            if (!perms.CanManageComplaints) return AccessDenied("إدارة الشكاوى");
+
             var complaint = await _db.Complaints
                 .Include(c => c.User)
                 .Include(c => c.Ad)
@@ -577,6 +590,9 @@ namespace SyrianAds.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ReplyComplaint(int id, string reply, string newStatus)
         {
+            var perms = await GetCurrentPermissions();
+            if (!perms.CanManageComplaints) return AccessDenied("إدارة الشكاوى");
+
             var complaint = await _db.Complaints.Include(c => c.User).FirstOrDefaultAsync(c => c.Id == id);
             if (complaint == null) return NotFound();
 
@@ -588,6 +604,7 @@ namespace SyrianAds.Controllers
                 complaint.Status = st;
 
             var admin = await _userManager.GetUserAsync(User);
+
             _db.Notifications.Add(new Notification
             {
                 Title   = "تم الرد على شكواك",
@@ -606,7 +623,26 @@ namespace SyrianAds.Controllers
             });
 
             await _db.SaveChangesAsync();
-            TempData["Success"] = "تم إرسال الرد بنجاح";
+
+            // إرسال إيميل إشعار للمستخدم
+            if (complaint.User?.Email != null)
+            {
+                try
+                {
+                    await _emailService.SendComplaintReplyEmailAsync(
+                        complaint.User.Email,
+                        complaint.User.FullName,
+                        complaint.Title,
+                        reply,
+                        complaint.Id);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "فشل إرسال إيميل الرد على الشكوى {ComplaintId}", complaint.Id);
+                }
+            }
+
+            TempData["Success"] = "تم إرسال الرد بنجاح وإشعار المستخدم";
             return RedirectToAction("Complaints");
         }
 
@@ -614,6 +650,9 @@ namespace SyrianAds.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CloseComplaint(int id)
         {
+            var perms = await GetCurrentPermissions();
+            if (!perms.CanManageComplaints) return AccessDenied("إدارة الشكاوى");
+
             var complaint = await _db.Complaints.FindAsync(id);
             if (complaint == null) return NotFound();
             complaint.Status = ComplaintStatus.Closed;

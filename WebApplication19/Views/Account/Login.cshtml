@@ -23,7 +23,13 @@
 
             <div class="form-group">
                 <label asp-for="Password" class="form-label">كلمة المرور</label>
-                <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" />
+                <div style="position:relative;">
+                    <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" style="padding-left:44px;" />
+                    <button type="button" onclick="togglePw('Password','eyeLogin')"
+                            style="position:absolute;left:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;">
+                        <i class="fas fa-eye" id="eyeLogin"></i>
+                    </button>
+                </div>
                 <span asp-validation-for="Password" class="field-error"></span>
             </div>
 
@@ -39,6 +45,25 @@
             <div class="form-link">
                 ليس لديك حساب؟ <a href="/Account/Register">إنشاء حساب جديد</a>
             </div>
+
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);text-align:center;">
+                <a href="/Complaints/ContactAdmin?reason=blocked"
+                   style="font-size:0.85rem;color:var(--text-muted);display:inline-flex;align-items:center;gap:6px;transition:color 0.2s;">
+                    <i class="fas fa-headset"></i>
+                    حسابك محظور أو تواجه مشكلة؟ تواصل مع الإدارة
+                </a>
+            </div>
         </form>
     </div>
 </div>
+
+@section Scripts {
+<script>
+function togglePw(fieldId, iconId) {
+    var f = document.getElementById(fieldId);
+    var i = document.getElementById(iconId);
+    if (f.type === 'password') { f.type = 'text'; i.className = 'fas fa-eye-slash'; }
+    else { f.type = 'password'; i.className = 'fas fa-eye'; }
+}
+</script>
+}

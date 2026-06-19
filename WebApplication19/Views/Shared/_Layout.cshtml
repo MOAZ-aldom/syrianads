@@ -257,6 +257,17 @@
                         <li><a href="/Home/Search?City=اللاذقية">اللاذقية</a></li>
                     </ul>
                 </div>
+                <div class="footer-links">
+                    <h4>الدعم</h4>
+                    <ul>
+                        <li><a href="/Complaints/ContactAdmin"><i class="fas fa-headset" style="margin-left:4px;color:var(--primary);"></i> تواصل مع الإدارة</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li><a href="/Complaints/Create">تقديم شكوى</a></li>
+                            <li><a href="/Complaints/MyComplaints">شكاواي</a></li>
+                        }
+                    </ul>
+                </div>
             </div>
             <div class="footer-bottom">
                 <p>© @DateTime.Now.Year المنصة السورية - جميع الحقوق محفوظة</p>

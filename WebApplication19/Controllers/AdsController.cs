@@ -166,6 +166,24 @@ namespace SyrianAds.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
 
+            // التحقق من الصور قبل الحفظ
+            var allowedExt = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            const long maxSize = 5 * 1024 * 1024;
+            if (model.Images != null)
+            {
+                foreach (var img in model.Images.Take(5))
+                {
+                    if (img.Length == 0) continue;
+                    var ext = Path.GetExtension(img.FileName).ToLowerInvariant();
+                    if (!allowedExt.Contains(ext) || img.Length > maxSize)
+                    {
+                        ModelState.AddModelError("Images", "يُقبل فقط JPG / PNG / WebP بحجم لا يتجاوز 5 ميغابايت لكل صورة");
+                        await LoadCategoriesAsync();
+                        return View(model);
+                    }
+                }
+            }
+
             var ad = new Ad
             {
                 Title = model.Title,
@@ -179,11 +197,9 @@ namespace SyrianAds.Controllers
                 UserId = user.Id,
                 Status = AdStatus.Pending,
                 PendingReason = AdPendingReason.New,
-                // الإعلان يُحذف تلقائياً بعد شهر من الموافقة
-                ExpiresAt = null // سيُضبط عند موافقة الأدمن
+                ExpiresAt = null
             };
 
-            // Handle attributes
             for (int i = 0; i < model.AttributeKeys.Count && i < model.AttributeValues.Count; i++)
             {
                 if (!string.IsNullOrEmpty(model.AttributeKeys[i]))
@@ -195,39 +211,24 @@ namespace SyrianAds.Controllers
             _logger.LogInformation("New ad created. AdId={AdId}, Title={Title}, UserId={UserId}",
                 ad.Id, ad.Title, _userManager.GetUserId(User));
 
-            // Handle images
             if (model.Images != null && model.Images.Any())
             {
-                var allowedExt = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-                const long maxSize = 5 * 1024 * 1024; // 5 MB
                 bool first = true;
                 foreach (var img in model.Images.Take(5))
                 {
                     if (img.Length == 0) continue;
                     var ext = Path.GetExtension(img.FileName).ToLowerInvariant();
-                    if (!allowedExt.Contains(ext) || img.Length > maxSize)
-                    {
-                        ModelState.AddModelError("Images", "يُقبل فقط JPG / PNG / WebP بحجم لا يتجاوز 5 ميغابايت");
-                        await LoadCategoriesAsync();
-                        return View(model);
-                    }
-                    if (img.Length > 0)
-                    {
-                        var fileName = $"{Guid.NewGuid()}{ext}";
-                        var uploadsDir = Path.Combine(_env.WebRootPath, "uploads", "ads");
-                        Directory.CreateDirectory(uploadsDir);
-                        var filePath = Path.Combine(uploadsDir, fileName);
-                        using var stream = new FileStream(filePath, FileMode.Create);
-                        await img.CopyToAsync(stream);
-
-                        _db.AdImages.Add(new AdImage { AdId = ad.Id, ImageUrl = $"/uploads/ads/{fileName}", IsMain = first });
-                        first = false;
-                    }
+                    var fileName = $"{Guid.NewGuid()}{ext}";
+                    var uploadsDir = Path.Combine(_env.WebRootPath, "uploads", "ads");
+                    Directory.CreateDirectory(uploadsDir);
+                    using var stream = new FileStream(Path.Combine(uploadsDir, fileName), FileMode.Create);
+                    await img.CopyToAsync(stream);
+                    _db.AdImages.Add(new AdImage { AdId = ad.Id, ImageUrl = $"/uploads/ads/{fileName}", IsMain = first });
+                    first = false;
                 }
                 await _db.SaveChangesAsync();
             }
 
-            // Notify admin
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
             foreach (var admin in admins)
             {

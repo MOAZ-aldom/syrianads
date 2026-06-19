@@ -13,11 +13,76 @@ namespace SyrianAds.Controllers
     {
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SyrianAds.Services.EmailService _emailService;
 
-        public ComplaintsController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+        public ComplaintsController(ApplicationDbContext db, UserManager<ApplicationUser> userManager,
+            SyrianAds.Services.EmailService emailService)
         {
             _db = db;
             _userManager = userManager;
+            _emailService = emailService;
+        }
+
+        // GET: صفحة التواصل مع الإدارة (متاحة للجميع حتى المحظورين)
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult ContactAdmin(string? reason = null)
+        {
+            ViewBag.Reason = reason;
+            return View();
+        }
+
+        // POST: إرسال رسالة تواصل مع الإدارة (بدون تسجيل دخول)
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ContactAdmin(string senderName, string senderEmail, string subject, string messageText)
+        {
+            if (string.IsNullOrWhiteSpace(senderName) || string.IsNullOrWhiteSpace(senderEmail) ||
+                string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(messageText))
+            {
+                TempData["Error"] = "يرجى ملء جميع الحقول المطلوبة";
+                return View();
+            }
+
+            // إشعار جميع الأدمنات
+            var admins = await _userManager.GetUsersInRoleAsync("Admin");
+            foreach (var admin in admins)
+            {
+                _db.Notifications.Add(new Notification
+                {
+                    Title   = $"رسالة تواصل من: {senderName}",
+                    Message = $"الموضوع: {subject}\nالمرسل: {senderEmail}\n\n{messageText}",
+                    UserId  = admin.Id,
+                    Link    = "/Admin/Complaints"
+                });
+            }
+
+            // إذا كان المستخدم مسجلاً، نسجل الشكوى في قاعدة البيانات
+            var userId = _userManager.GetUserId(User);
+            if (userId != null)
+            {
+                _db.Complaints.Add(new Complaint
+                {
+                    Title   = subject,
+                    Message = messageText,
+                    Type    = ComplaintType.Other,
+                    Status  = ComplaintStatus.Open,
+                    UserId  = userId
+                });
+            }
+
+            await _db.SaveChangesAsync();
+
+            // إرسال إيميل تأكيد للمرسل
+            try
+            {
+                await _emailService.SendContactConfirmationEmailAsync(senderEmail, senderName, subject);
+            }
+            catch { /* لا نوقف العملية إذا فشل الإيميل */ }
+
+            TempData["Success"] = "تم إرسال رسالتك إلى الإدارة بنجاح. سنرد عليك في أقرب وقت.";
+            return View();
         }
 
         // GET: قائمة شكاوى المستخدم

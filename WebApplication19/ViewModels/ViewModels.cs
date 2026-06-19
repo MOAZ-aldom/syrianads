@@ -8,6 +8,7 @@ namespace SyrianAds.ViewModels
         [Required(ErrorMessage = "الاسم الكامل مطلوب")]
         [MinLength(3, ErrorMessage = "الاسم يجب أن يكون 3 أحرف على الأقل")]
         [MaxLength(80, ErrorMessage = "الاسم يجب أن لا يتجاوز 80 حرفاً")]
+        [RegularExpression(@"^[؀-ۿa-zA-Z\s\-]+$", ErrorMessage = "الاسم يجب أن يحتوي على حروف عربية أو إنجليزية فقط")]
         [Display(Name = "الاسم الكامل")]
         public string FullName { get; set; } = "";
 
@@ -90,6 +91,7 @@ namespace SyrianAds.ViewModels
         public string PhoneNumber { get; set; } = "";
 
         [Required(ErrorMessage = "التصنيف مطلوب")]
+        [Range(1, int.MaxValue, ErrorMessage = "يجب اختيار تصنيف")]
         [Display(Name = "التصنيف")]
         public int CategoryId { get; set; }
 
@@ -211,6 +213,7 @@ namespace SyrianAds.ViewModels
         public string PhoneNumber { get; set; } = "";
 
         [Required(ErrorMessage = "التصنيف مطلوب")]
+        [Range(1, int.MaxValue, ErrorMessage = "يجب اختيار تصنيف")]
         [Display(Name = "التصنيف")]
         public int CategoryId { get; set; }
 

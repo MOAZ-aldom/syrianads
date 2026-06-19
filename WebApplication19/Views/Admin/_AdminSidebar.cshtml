@@ -32,16 +32,19 @@
             <i class="fas fa-chart-pie"></i> التقارير
         </a>
     }
-    <a href="/Admin/Complaints" class="@(action is "Complaints" or "ComplaintDetails" ? "active" : "")"
-       style="display:flex;align-items:center;justify-content:space-between;">
-        <span><i class="fas fa-flag"></i> الشكاوى</span>
-        @if (openComplaints > 0)
-        {
-            <span style="background:var(--danger);color:var(--white);border-radius:50px;font-size:0.7rem;font-weight:700;padding:1px 7px;min-width:20px;text-align:center;">
-                @openComplaints
-            </span>
-        }
-    </a>
+    @if (p == null || p.CanManageComplaints)
+    {
+        <a href="/Admin/Complaints" class="@(action is "Complaints" or "ComplaintDetails" ? "active" : "")"
+           style="display:flex;align-items:center;justify-content:space-between;">
+            <span><i class="fas fa-flag"></i> الشكاوى</span>
+            @if (openComplaints > 0)
+            {
+                <span style="background:var(--danger);color:var(--white);border-radius:50px;font-size:0.7rem;font-weight:700;padding:1px 7px;min-width:20px;text-align:center;">
+                    @openComplaints
+                </span>
+            }
+        </a>
+    }
     <a href="/Admin/AuditLogs" class="@(action == "AuditLogs" ? "active" : "")">
         <i class="fas fa-history"></i> سجل العمليات
     </a>

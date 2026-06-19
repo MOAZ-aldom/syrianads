@@ -45,10 +45,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "SyrianAds.Auth";
 });
 
-// فحص Security Stamp كل دقيقة لطرد المستخدمين المحظورين فوراً
+// فحص Security Stamp على كل طلب لطرد المستخدمين المحظورين أو المسحوبة صلاحياتهم فوراً
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
-    options.ValidationInterval = TimeSpan.FromMinutes(1);
+    options.ValidationInterval = TimeSpan.Zero;
 });
 
 builder.Services.AddSession(options =>

@@ -35,6 +35,7 @@ namespace SyrianAds.Models
         public bool CanManageUsers { get; set; } = false;
         public bool CanViewStatistics { get; set; } = true;
         public bool CanBlockUsers { get; set; } = false;
+        public bool CanManageComplaints { get; set; } = false;
     }
 
     // ===== CATEGORY =====
